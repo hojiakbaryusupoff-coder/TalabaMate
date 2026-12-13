@@ -170,10 +170,10 @@
     }
 
     // 6. Campus Map / Kabinet / App
-    if (hasAny(norm, ['xarita', 'kampus', 'bino', 'korpus', 'карт', 'кампус', 'корпус', 'map', 'campus', 'building', 'kabinet', 'кабинет', 'cabinet', 'ilova', 'apk', 'приложен', 'app'])) {
-      if (lang === 'ru') return `На сайте доступны:\n• «Карта кампуса» — интерактивная схема главного кампуса (корпуса 1, 2, 3, 4, 5, 7, библиотека и общежития №2, №7) со ссылками на Яндекс.Карты.\n• «Личный кабинет» — вход через Google, финансовый паспорт, архив чеков, советы по гранту и отчёт для родителей.\n• Меню → «Установить приложение» или «Скачать Android (.apk)».`;
-      if (lang === 'en') return `Available tools:\n• "Campus map" — interactive Main Campus map (Buildings 1–7, Library, Dorms 2 & 7) with Yandex/Google Maps links.\n• "Personal cabinet" — Google sign-in, financial passport, receipt archive, smart grant advice, and 1-click parent report.\n• Menu → "Install app" or "Download Android (.apk)".`;
-      return `Sayt imkoniyatlari:\n• "Kampuslar xaritasi": Asosiy kampusdagi 1, 2, 3, 4, 5, 7-korpuslar, Kutubxona va 2/7-yotoqxonalar Yandex Maps havolalari bilan.\n• "Shaxsiy kabinet": Google bilan kirish, moliyaviy pasport, cheklar arxivi, grant maslahatlari va ota-onaga 1-klik hisobot.\n• Menyu → "Ilovani o‘rnatish" yoki "Android (.apk) yuklab olish".`;
+    if (hasAny(norm, ['xarita', 'kampus', 'bino', 'korpus', 'карт', 'кампус', 'корпус', 'map', 'campus', 'building', 'kabinet', 'кабинет', 'cabinet', 'ilova', 'ornat', 'установ', 'install', 'приложен', 'app'])) {
+      if (lang === 'ru') return `На сайте доступны:\n• «Карта кампуса» — интерактивная схема главного кампуса (корпуса 1, 2, 3, 4, 5, 7, библиотека и общежития №2, №7) со ссылками на Яндекс.Карты.\n• «Личный кабинет» — вход через Google, финансовый паспорт, архив чеков, советы по гранту и отчёт для родителей.\n• Меню → «Установить приложение» (быстрая установка на телефон и компьютер).`;
+      if (lang === 'en') return `Available tools:\n• "Campus map" — interactive Main Campus map (Buildings 1–7, Library, Dorms 2 & 7) with Yandex/Google Maps links.\n• "Personal cabinet" — Google sign-in, financial passport, receipt archive, smart grant advice, and 1-click parent report.\n• Menu → "Install app" (quick installation on phone or desktop).`;
+      return `Sayt imkoniyatlari:\n• "Kampuslar xaritasi": Asosiy kampusdagi 1, 2, 3, 4, 5, 7-korpuslar, Kutubxona va 2/7-yotoqxonalar Yandex Maps havolalari bilan.\n• "Shaxsiy kabinet": Google bilan kirish, moliyaviy pasport, cheklar arxivi, grant maslahatlari va ota-onaga 1-klik hisobot.\n• Menyu → "Ilovani o‘rnatish" (telefon yoki kompyuterga tezkor o‘rnatish).`;
     }
 
     if (isThanks) {

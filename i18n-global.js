@@ -51,7 +51,6 @@
     'Hisob va bulut sinxronizatsiyasi': ['Аккаунт и облачная синхронизация', 'Account & cloud sync', 'Esap hám bultlı sinxronizaciya'],
     'Tezkor amallar': ['Быстрые действия', 'Quick actions', 'Tez ámeller'],
     '📲 Ilovani o‘rnatish': ['📲 Установить приложение', '📲 Install app', '📲 Qosımshanı ornatıw'],
-    '⬇ Android (.apk) yuklab olish': ['⬇ Скачать Android (.apk)', '⬇ Download Android (.apk)', '⬇ Android (.apk) júklep alıw'],
     'Toshkent': ['Ташкент', 'Tashkent', 'Tashkent'],
     'Yuklanmoqda…': ['Загрузка…', 'Loading…', 'Júklenbekte…'],
     'Tariflar yuklanmoqda…': ['Загрузка тарифов…', 'Loading tariffs…', 'Tarifler júklenbekte…'],

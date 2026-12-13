@@ -33,7 +33,6 @@
   const UPCOMING_ITEMS = [
     { id: 'jonli-grant-reytingi', label: 'Jonli Grant Reytingi', hash: '#jonli-grant-reytingi', badge: 'Tez orada' },
     { id: 'hemis-auto-sync', label: 'HEMIS Auto-Sync', hash: '#hemis-auto-sync', badge: 'Tez orada' },
-    { id: 'keshbek-imtiyozlar', label: '12% Keshbek va Imtiyozlar', hash: '#keshbek-imtiyozlar', badge: 'Tez orada' },
     { id: 'stajirovka-radar', label: 'TDIU Stajirovka & Grantlar Radari', hash: '#stajirovka-radar', badge: 'Tez orada' },
     { id: 'fanlar-va-kreditlar', label: 'Fanlar va kreditlar bazasi', hash: '#fanlar-va-kreditlar', badge: 'Tez orada' },
     { id: 'dars-jadvali', label: 'Dars jadvali', hash: '#dars-jadvali', badge: 'Tez orada' }
@@ -65,7 +64,6 @@
     'kampuslar-xaritasi': 'M12 21s7-6.2 7-11.5a7 7 0 1 0-14 0C5 14.8 12 21 12 21z M12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
     'jonli-grant-reytingi': 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0V4z M4 6h3 M17 6h3',
     'hemis-auto-sync': 'M21 12a9 9 0 0 0-15.5-6.3L3 8 M3 3v5h5 M3 12a9 9 0 0 0 15.5 6.3L21 16 M21 21v-5h-5',
-    'keshbek-imtiyozlar': 'M19 5L5 19 M7.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
     'stajirovka-radar': 'M12 2a10 10 0 1 0 10 10 M12 6a6 6 0 1 0 6 6 M12 12l7-7 M12 12h.01',
     'admin': 'M12 3l7 4v5c0 5-3 8.5-7 9.5-4-1-7-4.5-7-9.5V7l7-4z M9.5 12l1.8 1.8 3.5-3.6'
   };
@@ -128,8 +126,8 @@
     const logoImg = document.createElement('img');
     logoImg.className = 'university-mark rail-brand-mark';
     logoImg.src = headerLogoSrc;
-    logoImg.width = 36;
-    logoImg.height = 36;
+    logoImg.width = 44;
+    logoImg.height = 44;
     logoImg.alt = 'Talaba Mate';
     railBrandLink.append(logoImg);
   }
@@ -274,37 +272,7 @@
     return btn;
   }
 
-  function buildRailApkLink() {
-    const link = document.createElement('a');
-    link.id = 'railApkLink';
-    link.className = 'section-menu-item';
-    link.href = 'https://github.com/hojiakbaryusupoff-coder/TalabaMate/releases/latest/download/Talaba-Mate.apk';
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.setAttribute('download', 'Talaba-Mate.apk');
-    const label = document.createElement('span');
-    label.className = 'rail-label';
-    link.append(makeIcon('M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z M12 18h.01 M9 9l3 3 3-3 M12 6v6'), label);
-    const labels = {
-      uz: 'Android (.apk) yuklab olish',
-      ru: 'Скачать Android (.apk)',
-      en: 'Download Android (.apk)',
-      kaa: 'Android (.apk) júklep alıw'
-    };
-    function syncLang() {
-      const text = labels[document.documentElement.lang] || labels.uz;
-      label.textContent = text;
-      link.title = text;
-      link.setAttribute('aria-label', text);
-    }
-    syncLang();
-    new MutationObserver(syncLang).observe(document.documentElement, {
-      attributes: true, attributeFilter: ['lang']
-    });
-    return link;
-  }
-
-  rail.append(railBrandHeader, primaryTitle, primaryNav, secondaryTitle, secondaryNav, buildRailInstallButton(), buildRailApkLink(), upcomingTitle, upcomingNav, buildAdminContact());
+  rail.append(railBrandHeader, primaryTitle, primaryNav, secondaryTitle, secondaryNav, buildRailInstallButton(), upcomingTitle, upcomingNav, buildAdminContact());
   drawer.before(rail);
 
   // Mobile slide-over drawer navigation (includes Super-kontrakt and Tez orada items)
@@ -378,7 +346,7 @@
     { label: 'To‘lov muddatlari qachon?', query: 'To‘lov muddatlari qachon?' },
     { label: 'Stipendiya qancha?', query: 'Stipendiya qancha?' },
     { label: '30% chegirma va soliq', query: '30% chegirma va 12% soliq imtiyozi haqida' },
-    { label: 'Ilovani yuklab olish', query: 'Ilovani telefonga qanday yuklab olaman?' }
+    { label: 'Ilovani o‘rnatish', query: 'Ilovani telefonga qanday o‘rnataman?' }
   ];
 
   function collectAppContext() {
@@ -996,7 +964,6 @@
       'admin': 'Admin panel',
       'jonli-grant-reytingi': 'Janlı Grant Reytingi',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
       'stajirovka-radar': 'TMIU Stajirovka & Grantlar Radarı',
       '#kalkulyator': 'Tez esap',
       '#bosqichma-bosqich': 'Basqıshpa-basqısh',
@@ -1012,7 +979,6 @@
       'Asosiy bo‘limlar': 'Tiykarǵı bólimler',
       'Rejadagi bo‘limlar': 'Qosımsha bólimler',
       'Ilovani o‘rnatish': 'Qosımshanı ornatıw',
-      'Android (.apk) yuklab olish': 'Android (.apk) júklep alıw',
       'Adminga murojaat': 'Adminǵa múrájaat',
       'Menyu': 'Menyu',
       'Yig‘ish': 'Jıynaw'
@@ -1031,7 +997,6 @@
       'admin': 'Админ-панель',
       'jonli-grant-reytingi': 'Живой рейтинг грантов',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
       'stajirovka-radar': 'Стажировки и Гранты ТГЭУ',
       '#kalkulyator': 'Быстрый расчёт',
       '#bosqichma-bosqich': 'Пошаговый выбор',
@@ -1047,7 +1012,6 @@
       'Asosiy bo‘limlar': 'Основные разделы',
       'Rejadagi bo‘limlar': 'Дополнительные разделы',
       'Ilovani o‘rnatish': 'Установить приложение',
-      'Android (.apk) yuklab olish': 'Скачать Android (.apk)',
       'Adminga murojaat': 'Написать админу',
       'Menyu': 'Меню',
       'Yig‘ish': 'Свернуть'
@@ -1066,7 +1030,6 @@
       'admin': 'Admin panel',
       'jonli-grant-reytingi': 'Live Grant Ranking',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': '12% Cashback & Perks',
       'stajirovka-radar': 'TSUE Internships & Grants',
       '#kalkulyator': 'Quick calc',
       '#bosqichma-bosqich': 'Step-by-step',
@@ -1082,7 +1045,6 @@
       'Asosiy bo‘limlar': 'Main sections',
       'Rejadagi bo‘limlar': 'More sections',
       'Ilovani o‘rnatish': 'Install app',
-      'Android (.apk) yuklab olish': 'Download Android (.apk)',
       'Adminga murojaat': 'Contact admin',
       'Menyu': 'Menu',
       'Yig‘ish': 'Collapse'
@@ -1107,7 +1069,6 @@
       'section-statistika': 'Tarifler statistikası',
       'section-jonli-grant-reytingi': 'Janlı Grant Reytingi',
       'section-hemis-auto-sync': 'HEMIS Auto-Sync',
-      'section-keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
       'section-stajirovka-radar': 'TMIU Stajirovka & Grantlar Radarı',
       'section-fanlar-va-kreditlar': 'Pánler hám kreditler bazası',
       'section-dars-jadvali': 'Sabaq kestesi'
@@ -1129,7 +1090,6 @@
       'section-statistika': 'Статистика тарифов',
       'section-jonli-grant-reytingi': 'Живой рейтинг грантов',
       'section-hemis-auto-sync': 'HEMIS Auto-Sync',
-      'section-keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
       'section-stajirovka-radar': 'Радар стажировок и грантов ТГЭУ',
       'section-fanlar-va-kreditlar': 'База предметов и кредитов',
       'section-dars-jadvali': 'Расписание занятий'
@@ -1151,7 +1111,6 @@
       'section-statistika': 'Tariff statistics',
       'section-jonli-grant-reytingi': 'Live Grant Ranking',
       'section-hemis-auto-sync': 'HEMIS Auto-Sync',
-      'section-keshbek-imtiyozlar': '12% Cashback & Perks',
       'section-stajirovka-radar': 'TSUE Internships & Grants Radar',
       'section-fanlar-va-kreditlar': 'Subjects & credits database',
       'section-dars-jadvali': 'Class schedule'
@@ -1173,7 +1132,6 @@
       'section-statistika': 'Tariflar statistikasi',
       'section-jonli-grant-reytingi': 'Jonli Grant Reytingi',
       'section-hemis-auto-sync': 'HEMIS Auto-Sync',
-      'section-keshbek-imtiyozlar': '12% Keshbek va Imtiyozlar',
       'section-stajirovka-radar': 'TDIU Stajirovka & Grantlar Radari',
       'section-fanlar-va-kreditlar': 'Fanlar va kreditlar bazasi',
       'section-dars-jadvali': 'Dars jadvali'
