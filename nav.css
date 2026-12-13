@@ -33,6 +33,12 @@
   border-color: rgba(148, 163, 184, 0.22);
 }
 
+[data-theme="dark"] .university-mark {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 4px;
+  border-radius: 12px;
+}
+
 .rail-brand-header {
   display: flex;
   align-items: center;
@@ -325,8 +331,9 @@
 }
 
 .drawer-brand-mark {
-  width: 42px;
-  height: 42px;
+  display: block;
+  width: 44px;
+  height: 44px;
   flex: none;
   object-fit: contain;
 }
@@ -1363,7 +1370,7 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
   .site-header .header-left,.site-header .brand {gap:5px}
   .site-header .brand {flex:none}
   .site-header #sectionMenuButton {width:34px;min-width:34px;height:36px;min-height:36px}
-  .site-header .university-mark {width:36px;height:36px}
+  .site-header .university-mark {width:40px;height:40px}
   .site-header .brand h1 {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .brand-short {display:inline-block;font-size:14px;font-weight:700;color:var(--ink);white-space:nowrap}
   .brand-short-en,html[lang="en"] .brand-short-local {display:none}
