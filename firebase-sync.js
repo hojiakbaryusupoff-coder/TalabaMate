@@ -10,13 +10,20 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
 import {
   getFirestore,
+  collection,
   doc,
   getDoc,
   getDocFromServer,
+  getDocs,
+  limit,
+  orderBy,
+  query,
   setDoc,
   updateDoc,
   serverTimestamp
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
+
+const ADMIN_EMAIL = 'hojiakbaryusupoff@gmail.com';
 
 const OperationType = {
   CREATE: 'create',
@@ -104,10 +111,48 @@ function showAuthNotice(message, tone = 'warn') {
 
 let lastSyncStatusText = '';
 
+function isAdminUser(user = currentUser) {
+  return Boolean(
+    user &&
+    user.emailVerified &&
+    typeof user.email === 'string' &&
+    user.email.trim().toLowerCase() === ADMIN_EMAIL
+  );
+}
+
+function collectProfileMetadata(user = currentUser) {
+  const profile = {};
+  if (typeof user?.email === 'string' && user.email.trim()) {
+    profile.email = user.email.trim().slice(0, 160);
+  }
+  if (typeof user?.displayName === 'string' && user.displayName.trim()) {
+    profile.displayName = user.displayName.trim().slice(0, 120);
+  }
+  const avatar = safeAvatarUrl(user?.photoURL).slice(0, 500);
+  if (avatar) {
+    profile.photoURL = avatar;
+  }
+  const activeLang = document.documentElement.lang;
+  profile.lang = ['uz', 'ru', 'en', 'kaa'].includes(activeLang) ? activeLang : 'uz';
+  return profile;
+}
+
+function markSeenInSession(uid) {
+  try { sessionStorage.setItem('tsue_last_seen_uid', uid); } catch {}
+}
+
+function wasSeenInSession(uid) {
+  try { return sessionStorage.getItem('tsue_last_seen_uid') === uid; } catch { return false; }
+}
+
 function notifyAuthChange() {
   try {
     window.dispatchEvent(new CustomEvent('tsue:auth-change', {
-      detail: { user: currentUser, syncStatus: lastSyncStatusText }
+      detail: {
+        user: currentUser,
+        isAdmin: isAdminUser(currentUser),
+        syncStatus: lastSyncStatusText
+      }
     }));
   } catch {}
 }
@@ -219,6 +264,7 @@ async function saveToCloudNow() {
   const path = `users/${uid}`;
   const docRef = doc(db, 'users', uid);
   const data = collectLocalSyncData();
+  const profile = collectProfileMetadata(currentUser);
   const sig = JSON.stringify(data);
   if (hasRemoteDoc && sig === lastSyncedSignature) {
     setSyncStatus('Ma’lumotlar sinxronlangan ✓', 'ok');
@@ -230,17 +276,22 @@ async function saveToCloudNow() {
     if (!hasRemoteDoc) {
       await setDoc(docRef, {
         uid,
+        ...profile,
         ...data,
+        lastSeenAt: serverTimestamp(),
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
       hasRemoteDoc = true;
     } else {
       await updateDoc(docRef, {
+        ...profile,
         ...data,
+        lastSeenAt: serverTimestamp(),
         updatedAt: serverTimestamp()
       });
     }
+    markSeenInSession(uid);
     lastSyncedSignature = sig;
     setSyncStatus('Ma’lumotlar sinxronlangan ✓', 'ok');
   } catch (error) {
@@ -249,11 +300,24 @@ async function saveToCloudNow() {
       delete legacyData.grantPrognoz;
       try {
         if (!hasRemoteDoc) {
-          await setDoc(docRef, { uid, ...legacyData, createdAt: serverTimestamp(), updatedAt: serverTimestamp() });
+          await setDoc(docRef, {
+            uid,
+            ...profile,
+            ...legacyData,
+            lastSeenAt: serverTimestamp(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
           hasRemoteDoc = true;
         } else {
-          await updateDoc(docRef, { ...legacyData, updatedAt: serverTimestamp() });
+          await updateDoc(docRef, {
+            ...profile,
+            ...legacyData,
+            lastSeenAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
         }
+        markSeenInSession(uid);
         lastSyncedSignature = sig;
         setSyncStatus('Qisman sinxronlangan (grant qoidasi kutilmoqda)', 'ok');
         console.warn('Firestore rules need grantPrognoz field; synced core fields only.');
@@ -310,8 +374,33 @@ async function applyRemoteOrMerge(remoteData) {
   lastSyncedSignature = JSON.stringify(merged);
   if (needPushBack) {
     await saveToCloudNow().catch(() => {});
-  } else {
-    setSyncStatus('Ma’lumotlar sinxronlangan ✓', 'ok');
+    return true;
+  }
+  setSyncStatus('Ma’lumotlar sinxronlangan ✓', 'ok');
+  return false;
+}
+
+async function touchProfileAndSeen(user, remoteData) {
+  if (!db || !user || !user.uid || !user.emailVerified) return;
+  const profile = collectProfileMetadata(user);
+  const missingOrChanged =
+    !remoteData.lastSeenAt ||
+    (profile.email && remoteData.email !== profile.email) ||
+    (profile.displayName && remoteData.displayName !== profile.displayName) ||
+    (profile.photoURL && remoteData.photoURL !== profile.photoURL) ||
+    (profile.lang && remoteData.lang !== profile.lang);
+  if (!missingOrChanged && wasSeenInSession(user.uid)) return;
+
+  const path = `users/${user.uid}`;
+  try {
+    await updateDoc(doc(db, 'users', user.uid), {
+      ...profile,
+      lastSeenAt: serverTimestamp(),
+      updatedAt: serverTimestamp()
+    });
+    markSeenInSession(user.uid);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
   }
 }
 
@@ -324,7 +413,11 @@ async function loadAndSyncUser(user) {
     const snap = await getDoc(docRef);
     if (snap.exists()) {
       hasRemoteDoc = true;
-      await applyRemoteOrMerge(snap.data());
+      const remoteData = snap.data();
+      const pushed = await applyRemoteOrMerge(remoteData);
+      if (!pushed) {
+        await touchProfileAndSeen(user, remoteData).catch(() => {});
+      }
     } else {
       hasRemoteDoc = false;
       await saveToCloudNow();
@@ -332,6 +425,23 @@ async function loadAndSyncUser(user) {
   } catch (error) {
     setSyncStatus('Sinxronlashda xatolik', 'error');
     handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+async function listUsersForAdmin(maxResults = 150) {
+  if (!db || !authReady || !isAdminUser(currentUser)) return [];
+  const path = 'users';
+  const safeLimit = Math.min(Math.max(Number(maxResults) || 100, 1), 200);
+  try {
+    const q = query(
+      collection(db, path),
+      orderBy('updatedAt', 'desc'),
+      limit(safeLimit)
+    );
+    const snap = await getDocs(q);
+    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
   }
 }
 
@@ -401,7 +511,9 @@ function setupUiHandlers() {
 
   window.TSUEAuth = {
     getUser: () => currentUser,
+    isAdmin: () => isAdminUser(currentUser),
     getSyncStatus: () => lastSyncStatusText,
+    listUsers: maxResults => listUsersForAdmin(maxResults),
     signIn: () => handleSignIn(),
     signOut: () => handleSignOut()
   };

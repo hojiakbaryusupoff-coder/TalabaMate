@@ -39,7 +39,9 @@
     { id: 'dars-jadvali', label: 'Dars jadvali', hash: '#dars-jadvali', badge: 'Tez orada' }
   ];
 
-  const ALL_ITEMS = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS, ...UPCOMING_ITEMS];
+  const ADMIN_ITEM = { id: 'admin', label: 'Admin panel', hash: '#admin' };
+
+  const ALL_ITEMS = [...PRIMARY_ITEMS, ...SECONDARY_ITEMS, ADMIN_ITEM, ...UPCOMING_ITEMS];
   const ROUTES = ALL_ITEMS.flatMap(item =>
     (item.tabs || [{ hash: item.hash, label: item.label }]).map(tab => ({ ...tab, parent: item }))
   );
@@ -64,7 +66,8 @@
     'jonli-grant-reytingi': 'M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0V4z M4 6h3 M17 6h3',
     'hemis-auto-sync': 'M21 12a9 9 0 0 0-15.5-6.3L3 8 M3 3v5h5 M3 12a9 9 0 0 0 15.5 6.3L21 16 M21 21v-5h-5',
     'keshbek-imtiyozlar': 'M19 5L5 19 M7.5 7.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z M16.5 19.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z',
-    'stajirovka-radar': 'M12 2a10 10 0 1 0 10 10 M12 6a6 6 0 1 0 6 6 M12 12l7-7 M12 12h.01'
+    'stajirovka-radar': 'M12 2a10 10 0 1 0 10 10 M12 6a6 6 0 1 0 6 6 M12 12l7-7 M12 12h.01',
+    'admin': 'M12 3l7 4v5c0 5-3 8.5-7 9.5-4-1-7-4.5-7-9.5V7l7-4z M9.5 12l1.8 1.8 3.5-3.6'
   };
 
   function makeIcon(dPath, className = 'rail-icon') {
@@ -183,6 +186,9 @@
   secondaryNav.setAttribute('aria-label', 'Rejadagi bo‘limlar');
   secondaryNav.dataset.sectionMenu = '';
   for (const item of SECONDARY_ITEMS) secondaryNav.append(buildNavItem(item, drawer));
+  const railAdminLink = buildNavItem(ADMIN_ITEM, drawer);
+  railAdminLink.hidden = true;
+  secondaryNav.append(railAdminLink);
 
   const upcomingTitle = document.createElement('div');
   upcomingTitle.className = 'rail-section-title rail-section-upcoming';
@@ -318,6 +324,9 @@
     for (const item of SECONDARY_ITEMS) {
       drawerMenu.append(buildNavItem(item, drawer));
     }
+    const drawerAdminLink = buildNavItem(ADMIN_ITEM, drawer);
+    drawerAdminLink.hidden = true;
+    drawerMenu.append(drawerAdminLink);
     const uTitle = document.createElement('span');
     uTitle.className = 'drawer-sub-label drawer-sub-spaced drawer-sub-upcoming';
     uTitle.textContent = 'Tez orada';
@@ -984,6 +993,7 @@
       'fanlar-va-kreditlar': 'Pánler hám kreditler',
       'dars-jadvali': 'Sabaq kestesi',
       'kampuslar-xaritasi': 'Kampuslar kartası',
+      'admin': 'Admin panel',
       'jonli-grant-reytingi': 'Janlı Grant Reytingi',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
       'keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
@@ -1018,6 +1028,7 @@
       'fanlar-va-kreditlar': 'Предметы и кредиты',
       'dars-jadvali': 'Расписание',
       'kampuslar-xaritasi': 'Карта кампуса',
+      'admin': 'Админ-панель',
       'jonli-grant-reytingi': 'Живой рейтинг грантов',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
       'keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
@@ -1052,6 +1063,7 @@
       'fanlar-va-kreditlar': 'Subjects & credits',
       'dars-jadvali': 'Schedule',
       'kampuslar-xaritasi': 'Campus map',
+      'admin': 'Admin panel',
       'jonli-grant-reytingi': 'Live Grant Ranking',
       'hemis-auto-sync': 'HEMIS Auto-Sync',
       'keshbek-imtiyozlar': '12% Cashback & Perks',
@@ -1084,6 +1096,7 @@
       'section-stipendiya-taqqoslash': 'Stipendiya salıstırıw',
       'section-shaxsiy-kabinet': 'Jeke kabinet',
       'section-kampuslar-xaritasi': 'Kampuslar kartası',
+      'section-admin': 'Admin panel',
       'section-narxlar-jadvali': 'Kontrakt bahaları kestesi',
       'section-kredit-modul-asosiy': 'Kredit-modul sisteması',
       'section-kredit-modul': 'Retake tez esabı',
@@ -1105,6 +1118,7 @@
       'section-stipendiya-taqqoslash': 'Сравнение стипендий',
       'section-shaxsiy-kabinet': 'Личный кабинет',
       'section-kampuslar-xaritasi': 'Карта кампуса',
+      'section-admin': 'Админ-панель',
       'section-narxlar-jadvali': 'Таблица цен контракта',
       'section-kredit-modul-asosiy': 'Кредитно-модульная система',
       'section-kredit-modul': 'Быстрый расчёт Retake',
@@ -1126,6 +1140,7 @@
       'section-stipendiya-taqqoslash': 'Stipend comparison',
       'section-shaxsiy-kabinet': 'Personal cabinet',
       'section-kampuslar-xaritasi': 'Campus map',
+      'section-admin': 'Admin panel',
       'section-narxlar-jadvali': 'Tuition price table',
       'section-kredit-modul-asosiy': 'Credit-module system',
       'section-kredit-modul': 'Quick Retake calc',
@@ -1147,6 +1162,7 @@
       'section-stipendiya-taqqoslash': 'Stipendiya taqqoslash',
       'section-shaxsiy-kabinet': 'Shaxsiy kabinet',
       'section-kampuslar-xaritasi': 'Kampuslar xaritasi',
+      'section-admin': 'Admin panel',
       'section-narxlar-jadvali': 'Kontrakt narxlari jadvali',
       'section-kredit-modul-asosiy': 'Kredit-modul',
       'section-kredit-modul': 'Retake tezkor hisobi',
@@ -1310,9 +1326,23 @@
     if (wMsg && aiTitles.welcome) wMsg.textContent = aiTitles.welcome;
   }
 
+  function syncAdminNavVisibility(isAdminHint) {
+    const show = Boolean(isAdminHint || window.TSUEAuth?.isAdmin?.());
+    document.querySelectorAll('[data-nav-id="admin"]').forEach(el => {
+      el.hidden = !show;
+    });
+  }
+  window.addEventListener('tsue:auth-change', e => {
+    syncAdminNavVisibility(Boolean(e?.detail?.isAdmin));
+  });
+  syncAdminNavVisibility(false);
+
   new MutationObserver(() => applyNavLanguage()).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['lang']
   });
-  setTimeout(applyNavLanguage, 60);
+  setTimeout(() => {
+    applyNavLanguage();
+    syncAdminNavVisibility(false);
+  }, 60);
 })();

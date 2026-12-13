@@ -2,7 +2,7 @@
   "entities": {
     "UserProfileSync": {
       "title": "UserProfileSync",
-      "description": "Synced personal calculator state for an authenticated student (selected group/tariff, GPA & Retake simulator settings and subjects, and payment tracker progress).",
+      "description": "Synced personal calculator state and basic Google profile metadata for an authenticated student (profile metadata readable by owner and bootstrapped admin).",
       "type": "object",
       "properties": {
         "uid": {
@@ -11,6 +11,27 @@
           "maxLength": 128,
           "pattern": "^[a-zA-Z0-9_\\-]+$",
           "description": "Firebase Auth UID of the owning user."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified Google account email matching request.auth.token.email."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Google profile display name shown to the owner and admin."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "HTTPS Google profile avatar URL."
+        },
+        "lang": {
+          "type": "string",
+          "enum": ["uz", "ru", "en", "kaa"],
+          "description": "Latest active portal interface language."
         },
         "createdAt": {
           "type": "string",
@@ -21,6 +42,11 @@
           "type": "string",
           "format": "date-time",
           "description": "Server timestamp of the latest sync update."
+        },
+        "lastSeenAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest authenticated visit."
         },
         "myGroup": {
           "type": "object",
@@ -47,7 +73,7 @@
       "schema": {
         "$ref": "#/entities/UserProfileSync"
       },
-      "description": "Per-user private sync state document owned strictly by request.auth.uid == userId."
+      "description": "Per-user sync state & profile directory document; writable strictly by owner, readable by owner and bootstrapped admin."
     }
   }
 }

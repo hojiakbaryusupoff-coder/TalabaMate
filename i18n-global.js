@@ -556,7 +556,7 @@
     ]
   ];
 
-  const SKIP_SELECTOR = '#grantPrognozRoot, #shaxsiyKabinetRoot, #kampuslarMapRoot, #floatingAiCard, #headerPageTitle, #legalFooterBar, .section-pill-nav, [data-section-view] > h2, .navigation-rail, .mobile-bottom-nav, .lang-segmented, script, style, svg';
+  const SKIP_SELECTOR = '#grantPrognozRoot, #shaxsiyKabinetRoot, #adminPanelRoot, #kampuslarMapRoot, #floatingAiCard, #headerPageTitle, #legalFooterBar, .section-pill-nav, [data-section-view] > h2, .navigation-rail, .mobile-bottom-nav, .lang-segmented, script, style, svg';
   const origText = new WeakMap();
   const translatedText = new WeakSet();
   const origAttrs = new WeakMap();

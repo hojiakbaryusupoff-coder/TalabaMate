@@ -1,10 +1,10 @@
 const cachePrefix = 'tsue-tuition-';
-const cacheName = cachePrefix + '2026-12-13-mate-v53';
+const cacheName = cachePrefix + '2026-12-13-mate-v55';
 const paths = ['./index.html','./winter.js','./ai-assistant.js','./nav.js',
   './i18n-global.js',
   './legal.js',
   './privacy.html',
-  './nav.css','./sections.css','./wizard.js','./stats.js','./tracker.js','./extras.js','./gpa-retake.js','./grant-prognoz.js','./shaxsiy-kabinet.js','./kampuslar-xaritasi.js','./grant-bazasi.json','./portal.js','./sheets-loader.js','./firebase-sync.js',
+  './nav.css','./sections.css','./wizard.js','./stats.js','./tracker.js','./extras.js','./gpa-retake.js','./grant-prognoz.js','./shaxsiy-kabinet.js','./admin-panel.js','./kampuslar-xaritasi.js','./grant-bazasi.json','./portal.js','./sheets-loader.js','./firebase-sync.js',
   './assets/payments/click.png','./assets/payments/payme.png','./assets/payments/zoomrad.png','./assets/payments/uzum.png','./tariflar.json','./guruhlar.json','./manifest.webmanifest',
   './assets/icon-192.png','./assets/icon-512.png'];
 const chartUrl='https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js';
