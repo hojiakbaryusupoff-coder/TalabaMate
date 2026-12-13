@@ -69,13 +69,15 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+html {
+  scroll-behavior: smooth;
+}
 body {
   margin: 0;
   min-height: 100dvh;
   font: 15px/1.55 "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
   color: var(--ink);
-  background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
-  background-attachment: fixed;
+  background: var(--bg-start);
   isolation: isolate;
 }
 
@@ -85,14 +87,18 @@ body {
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  background: linear-gradient(155deg, var(--bg-start) 0%, var(--bg-end) 100%);
+  contain: strict;
+  transform: translateZ(0);
 }
 .mesh::before,
 .mesh::after {
   content: "";
   position: absolute;
   border-radius: 50%;
-  filter: blur(88px);
-  opacity: 0.52;
+  filter: blur(42px);
+  opacity: 0.56;
+  transform: translateZ(0);
 }
 .mesh::before {
   width: 56vw;
@@ -121,6 +127,7 @@ body {
 
 button, input, select { font: inherit; }
 button { cursor: pointer; }
+button, a.action, .section-menu-item, .form-chips button, .result, .group-suggestion { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 .visually-hidden {
@@ -307,15 +314,13 @@ h3 {
 /* Frosted glass surfaces (single-elevation depth, crisp borders, no thick left bars) */
 .panel,
 .compare-panel,
-.bento-card,
-.timeline li,
 .portal-dialog {
   background: var(--glass);
   border: 1px solid var(--glass-border);
   outline: 1px solid var(--line);
   outline-offset: -1px;
-  backdrop-filter: blur(20px) saturate(160%);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
   box-shadow: var(--glass-edge);
 }
 
@@ -323,12 +328,31 @@ h3 {
 .compare-panel {
   border-radius: 18px;
   padding: 22px;
+  contain: layout style;
 }
 
 .bento-card,
 .timeline li {
+  background: var(--surface);
+  border: 1px solid var(--glass-border);
+  outline: 1px solid var(--line);
+  outline-offset: -1px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), 0 4px 14px rgba(15, 23, 42, 0.03);
   border-radius: 14px;
   padding: 14px;
+  transition: border-color 0.18s ease, background-color 0.18s ease, transform 0.18s var(--spring);
+}
+[data-theme="dark"] .bento-card,
+[data-theme="dark"] .timeline li {
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 4px 16px rgba(2, 6, 23, 0.22);
+}
+
+[data-section-view]:not([hidden]) {
+  animation: sectionEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes sectionEnter {
+  from { opacity: 0.01; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* Clean 2-column Calculator Layout: Left step-by-step inputs + Right sticky official receipt summary */
@@ -473,6 +497,8 @@ select:focus {
 .results {
   max-height: 430px;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   border-top: 1px solid var(--line);
   padding-top: 6px;
 }
@@ -486,6 +512,8 @@ select:focus {
   background: transparent;
   padding: 12px 11px;
   color: var(--ink);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 74px;
   transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 .result:hover {
@@ -860,6 +888,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     text-decoration: none;
   }
   .portal-env-row { grid-template-columns: minmax(0, 1fr); }
+  .site-header {
+    backdrop-filter: blur(14px) saturate(155%);
+    -webkit-backdrop-filter: blur(14px) saturate(155%);
+  }
 }
 
 @media (max-width: 480px) {
@@ -870,7 +902,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  button, a.action, .section-menu-item { transition: none; }
+  html { scroll-behavior: auto; }
+  [data-section-view]:not([hidden]) { animation: none; }
+  button, a.action, .section-menu-item, .bento-card, .timeline li { transition: none; }
 }
 
 @media print {
@@ -1558,7 +1592,8 @@ function renderDetail() {
       card.classList.toggle('is-next',index===nextIndex);
       card.classList.toggle('is-target',index===milestone);
     }
-    refreshGoogleDates();
+    const calPop = $('calendarPopover');
+    if (calPop && !calPop.hidden) refreshGoogleDates();
     emitSelection();
     const telegram=new URL(shareUrl());
     telegram.searchParams.set('text',summary());
@@ -1669,6 +1704,7 @@ function renderDetail() {
     });
   }
   function openCalendarPopover(){
+    refreshGoogleDates();
     calPopover.hidden=false;
     calTrigger.setAttribute('aria-expanded','true');
     positionCalendarPopover();
@@ -1887,7 +1923,12 @@ $('group').addEventListener('keydown', event => {
   }
   if (event.key === 'Escape') $('groupSuggestions').replaceChildren();
 });
-['q','degree','course','form'].forEach(id=>$(id).addEventListener(id==='q'?'input':'change',()=>{selected=-1;commonIds=[];renderList()}));$('clear').addEventListener('click',()=>{['group','q','degree','course','form'].forEach(id=>$(id).value='');$('groupSuggestions').replaceChildren();applyGroup('')});$('print').addEventListener('click',()=>window.print());
+let qSearchTimer=null;
+$('q').addEventListener('input',()=>{
+  clearTimeout(qSearchTimer);
+  qSearchTimer=setTimeout(()=>{selected=-1;commonIds=[];renderList();},55);
+});
+['degree','course','form'].forEach(id=>$(id).addEventListener('change',()=>{selected=-1;commonIds=[];renderList()}));$('clear').addEventListener('click',()=>{clearTimeout(qSearchTimer);['group','q','degree','course','form'].forEach(id=>$(id).value='');$('groupSuggestions').replaceChildren();applyGroup('')});$('print').addEventListener('click',()=>window.print());
 
 const localTimeZone = 'Asia/Tashkent';
 const clockFormat = new Intl.DateTimeFormat('uz-UZ', {

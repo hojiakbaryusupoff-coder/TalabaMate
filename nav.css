@@ -14,13 +14,16 @@
   padding: 14px 12px 24px;
   overflow-y: auto;
   overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  contain: layout style;
   z-index: 7;
   background: var(--glass-strong, rgba(255, 255, 255, 0.78));
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  backdrop-filter: blur(20px) saturate(165%);
+  -webkit-backdrop-filter: blur(20px) saturate(165%);
   border-right: 1px solid var(--glass-border, rgba(203, 213, 225, 0.72));
   box-shadow: 4px 0 24px rgba(15, 23, 42, 0.035);
-  transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1), padding 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: width 0.22s cubic-bezier(0.22, 1, 0.36, 1), padding 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 [data-theme="dark"] .navigation-rail,
@@ -99,7 +102,7 @@
 @media screen and (min-width: 1024px) {
   body {
     padding-inline-start: var(--rail-width);
-    transition: padding-inline-start 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: padding-inline-start 0.22s cubic-bezier(0.22, 1, 0.36, 1);
   }
   body[data-rail="collapsed"] {
     padding-inline-start: var(--rail-collapsed-width);
@@ -393,10 +396,11 @@
   gap: 2px;
   padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
   background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(165%);
+  -webkit-backdrop-filter: blur(16px) saturate(165%);
   border-top: 1px solid rgba(203, 213, 225, 0.78);
   box-shadow: 0 -6px 24px rgba(15, 23, 42, 0.06);
+  contain: layout style;
 }
 
 .mobile-nav-item {
@@ -633,16 +637,26 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
   flex-direction: column;
   border-radius: 20px;
   overflow: hidden;
-  background: rgba(248, 250, 252, 0.86);
+  contain: layout style;
+  background: rgba(248, 250, 252, 0.88);
   border: 1px solid rgba(255, 255, 255, 0.8);
   color: var(--ink, #0F172A);
-  backdrop-filter: blur(26px) saturate(180%);
-  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
   box-shadow: 0 22px 54px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(79, 70, 229, 0.14);
+}
+
+.floating-ai-card:not([hidden]) {
+  animation: navPopIn 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .floating-ai-card[hidden] {
   display: none;
+}
+
+@keyframes navPopIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 .floating-ai-card-head {
@@ -779,6 +793,8 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
   min-height: 150px;
   max-height: 260px;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
   padding: 12px;
   display: flex;
   flex-direction: column;
@@ -1090,11 +1106,15 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.84);
   color: var(--ink, #0F172A);
-  backdrop-filter: blur(24px) saturate(175%);
-  -webkit-backdrop-filter: blur(24px) saturate(175%);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
   box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16);
   display: grid;
   gap: 10px;
+}
+
+.auth-dropdown:not([hidden]) {
+  animation: navPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .auth-dropdown[hidden] {
@@ -1267,7 +1287,7 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .section-drawer[open], .floating-ai-typing-dot { animation: none; }
+  .section-drawer[open], .floating-ai-typing-dot, .floating-ai-card:not([hidden]), .auth-dropdown:not([hidden]) { animation: none; }
   .navigation-rail, body, .rail-collapse-icon, .floating-ai-pill-wrap, .floating-ai-edge-tab, .floating-ai-chip { transition: none; }
 }
 

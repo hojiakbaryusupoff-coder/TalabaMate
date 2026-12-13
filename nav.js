@@ -698,53 +698,85 @@
     }
   }
 
-  // Draggable pointer support (mouse + touch) on pillWrap
+  // Draggable pointer support (mouse + touch) on pillWrap — GPU transform during drag, commit on release
   let dragState = null;
+  let dragRaf = 0;
   let suppressClickUntil = 0;
 
   pillWrap.addEventListener('pointerdown', event => {
     if (event.target.closest('.floating-ai-dismiss')) return;
     if (event.button && event.button !== 0) return;
     const rect = pillWrap.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
     dragState = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       originLeft: rect.left,
       originTop: rect.top,
+      minDx: 8 - rect.left,
+      maxDx: Math.max(8, vw - rect.width - 8) - rect.left,
+      minDy: 8 - rect.top,
+      maxDy: Math.max(8, vh - rect.height - 8) - rect.top,
+      dx: 0,
+      dy: 0,
       moved: false
     };
   });
 
   window.addEventListener('pointermove', event => {
     if (!dragState || event.pointerId !== dragState.pointerId) return;
-    const dx = event.clientX - dragState.startX;
-    const dy = event.clientY - dragState.startY;
-    if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+    const rawDx = event.clientX - dragState.startX;
+    const rawDy = event.clientY - dragState.startY;
+    if (!dragState.moved && Math.hypot(rawDx, rawDy) > 6) {
       dragState.moved = true;
       pillWrap.dataset.dragging = '1';
+      floatingWrap.style.left = `${Math.round(dragState.originLeft)}px`;
+      floatingWrap.style.top = `${Math.round(dragState.originTop)}px`;
+      floatingWrap.style.right = 'auto';
+      floatingWrap.style.bottom = 'auto';
+      floatingWrap.style.willChange = 'transform';
+      floatingWrap.dataset.positioned = '1';
+      if (!floatingCard.hidden) setFloatingAiOpen(false);
       try {
         pillWrap.setPointerCapture(dragState.pointerId);
       } catch {}
     }
     if (dragState.moved) {
-      applyClampedPosition(dragState.originLeft + dx, dragState.originTop + dy, false);
+      dragState.dx = Math.round(Math.min(dragState.maxDx, Math.max(dragState.minDx, rawDx)));
+      dragState.dy = Math.round(Math.min(dragState.maxDy, Math.max(dragState.minDy, rawDy)));
+      if (!dragRaf) {
+        dragRaf = requestAnimationFrame(() => {
+          dragRaf = 0;
+          if (dragState && dragState.moved) {
+            floatingWrap.style.transform = `translate3d(${dragState.dx}px, ${dragState.dy}px, 0)`;
+          }
+        });
+      }
     }
   });
 
   function finishDrag(event) {
     if (!dragState || (event.pointerId !== undefined && event.pointerId !== dragState.pointerId)) return;
+    if (dragRaf) {
+      cancelAnimationFrame(dragRaf);
+      dragRaf = 0;
+    }
     const wasMoved = dragState.moved;
     const pid = dragState.pointerId;
+    const finalLeft = dragState.originLeft + dragState.dx;
+    const finalTop = dragState.originTop + dragState.dy;
     dragState = null;
     delete pillWrap.dataset.dragging;
+    floatingWrap.style.transform = '';
+    floatingWrap.style.willChange = '';
     try {
       if (pillWrap.hasPointerCapture(pid)) pillWrap.releasePointerCapture(pid);
     } catch {}
     if (wasMoved) {
       suppressClickUntil = Date.now() + 260;
-      const rect = pillWrap.getBoundingClientRect();
-      applyClampedPosition(rect.left, rect.top, true);
+      applyClampedPosition(finalLeft, finalTop, true);
     }
   }
 
@@ -1162,11 +1194,14 @@
       pillNav.append(link);
     }
     if (location.hash === '#paymentDetails') {
-      requestAnimationFrame(() => document.getElementById('paymentDetails')?.scrollIntoView());
+      requestAnimationFrame(() => document.getElementById('paymentDetails')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     } else if (announce) {
       const heading = document.getElementById('section-' + hash.slice(1))?.querySelector('h2');
       heading?.focus({ preventScroll: true });
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (document.documentElement.lang && document.documentElement.lang !== 'uz') {
+        window.TSUEGlobalI18n?.apply();
+      }
     }
   }
 

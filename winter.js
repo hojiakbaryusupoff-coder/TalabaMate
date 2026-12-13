@@ -70,7 +70,7 @@
   function resize(){
     width=document.documentElement.clientWidth;
     height=window.innerHeight;
-    pixelRatio=Math.min(devicePixelRatio||1,compact.matches?1.25:1.6);
+    pixelRatio=Math.min(devicePixelRatio||1,compact.matches?1.0:1.35);
     for(const [canvas,ctx] of [[backdrop,context],[overlay,powderContext]]){
       canvas.width=Math.ceil(width*pixelRatio);
       canvas.height=Math.ceil(height*pixelRatio);
@@ -82,12 +82,10 @@
   }
 
   function setRidge(state,force=false){
-    const pixels=Math.round(state.amount*10)/10;
+    const pixels=Math.round(state.amount*2)/2;
     if(!force&&pixels===state.ridge)return;
     state.ridge=pixels;
-    state.element.style.setProperty('--snow-depth',pixels+'px');
-    state.element.style.setProperty('--snow-alpha',String(Math.min(.93,pixels/3)));
-    state.element.classList.toggle('snow-settled',pixels>=.3);
+    state.element.classList.toggle('snow-settled',pixels>=.5);
   }
 
   function release(state,strength=1){
@@ -155,7 +153,7 @@
     if(buffersDirty)resize();
     if(targetsDirty)refreshSurfaces();
     if(motion.matches)return;
-    if(geometryDirty&&now-lastMeasure>=85)measure(now);
+    if(geometryDirty&&now-lastMeasure>=160)measure(now);
     const elapsed=lastFrame?now-lastFrame:16.7;
     const dt=Math.min(elapsed,35)*.001;
     lastFrame=now;

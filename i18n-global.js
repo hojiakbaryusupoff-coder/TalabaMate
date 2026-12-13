@@ -594,27 +594,38 @@
 
   let applying = false;
   let rafId = null;
+  let hasTranslatedBefore = false;
+  const pendingRoots = new Set();
 
-  function applyGlobalI18n() {
+  function applyGlobalI18n(customRoots) {
     if (applying) return;
+    const lang = document.documentElement.lang || 'uz';
+    const idx = getLangIdx(lang);
+    if (idx < 0 && !hasTranslatedBefore) return;
+    if (idx >= 0) hasTranslatedBefore = true;
+
     applying = true;
     try {
-      const lang = document.documentElement.lang || 'uz';
-      const idx = getLangIdx(lang);
+      const roots = Array.isArray(customRoots) && customRoots.length
+        ? customRoots.filter(r => r && r.isConnected)
+        : [
+            document.querySelector('.site-header'),
+            document.querySelector('main'),
+            document.getElementById('faqDialog'),
+            document.getElementById('sectionDrawer')
+          ].filter(Boolean);
 
-      // Walk text nodes in header, main, and drawer
-      const roots = [
-        document.querySelector('.site-header'),
-        document.querySelector('main'),
-        document.getElementById('faqDialog'),
-        document.getElementById('sectionDrawer')
-      ].filter(Boolean);
+      const incremental = Array.isArray(customRoots) && customRoots.length > 0;
 
       for (const root of roots) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
           acceptNode(node) {
             const p = node.parentElement;
             if (!p || p.closest(SKIP_SELECTOR)) return NodeFilter.FILTER_REJECT;
+            if (incremental) {
+              const sec = p.closest('[data-section-view][hidden]');
+              if (sec) return NodeFilter.FILTER_REJECT;
+            }
             if (!node.nodeValue || !node.nodeValue.trim()) return NodeFilter.FILTER_SKIP;
             return NodeFilter.FILTER_ACCEPT;
           }
@@ -641,6 +652,7 @@
         // Translate placeholder, title, aria-label on inputs/buttons
         root.querySelectorAll('[placeholder], [title], [aria-label]').forEach(el => {
           if (el.closest(SKIP_SELECTOR)) return;
+          if (incremental && el.closest('[data-section-view][hidden]')) return;
           let rec = origAttrs.get(el);
           if (!rec) {
             rec = {
@@ -679,30 +691,36 @@
     }
   }
 
-  function scheduleApply() {
-    if (applying || rafId) return;
+  function scheduleApply(rootNode) {
+    if (applying) return;
+    if (rootNode) pendingRoots.add(rootNode);
+    if (rafId) return;
     rafId = requestAnimationFrame(() => {
       rafId = null;
-      applyGlobalI18n();
+      const roots = pendingRoots.size ? [...pendingRoots] : undefined;
+      pendingRoots.clear();
+      applyGlobalI18n(roots);
     });
   }
 
   // Re-run whenever lang changes
   new MutationObserver(() => {
+    pendingRoots.clear();
     applyGlobalI18n();
   }).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ['lang']
   });
 
-  // Re-run when dynamic modules update DOM
+  // Re-run only on mutated visible subtrees when dynamic modules update DOM
   const domObs = new MutationObserver(mutations => {
     if (applying) return;
+    const lang = document.documentElement.lang || 'uz';
+    if (getLangIdx(lang) < 0 && !hasTranslatedBefore) return;
     for (const m of mutations) {
       const target = m.target.nodeType === 1 ? m.target : m.target.parentElement;
-      if (target && !target.closest(SKIP_SELECTOR)) {
-        scheduleApply();
-        return;
+      if (target && !target.closest(SKIP_SELECTOR) && !target.closest('[data-section-view][hidden]')) {
+        scheduleApply(target);
       }
     }
   });
@@ -721,5 +739,5 @@
     init();
   }
 
-  window.TSUEGlobalI18n = { apply: applyGlobalI18n };
+  window.TSUEGlobalI18n = { apply: () => applyGlobalI18n() };
 })();
