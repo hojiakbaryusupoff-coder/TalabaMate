@@ -86,6 +86,22 @@ service cloud.firestore {
         && (trackerMap.receipts.size() == 0 || isValidReceiptItem(trackerMap.receipts[0]));
     }
 
+    function isValidSocialBreakdown(bd) {
+      return bd is map
+        && bd.keys().hasOnly(['c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11'])
+        && (!('c1' in bd) || (bd.c1 is number && bd.c1 >= 0 && bd.c1 <= 20))
+        && (!('c2' in bd) || (bd.c2 is number && bd.c2 >= 0 && bd.c2 <= 20))
+        && (!('c3' in bd) || (bd.c3 is number && bd.c3 >= 0 && bd.c3 <= 10))
+        && (!('c4' in bd) || (bd.c4 is number && bd.c4 >= 0 && bd.c4 <= 5))
+        && (!('c5' in bd) || (bd.c5 is number && bd.c5 >= 0 && bd.c5 <= 10))
+        && (!('c6' in bd) || (bd.c6 is number && bd.c6 >= 0 && bd.c6 <= 5))
+        && (!('c7' in bd) || (bd.c7 is number && bd.c7 >= 0 && bd.c7 <= 10))
+        && (!('c8' in bd) || (bd.c8 is number && bd.c8 >= 0 && bd.c8 <= 5))
+        && (!('c9' in bd) || (bd.c9 is number && bd.c9 >= 0 && bd.c9 <= 5))
+        && (!('c10' in bd) || (bd.c10 is number && bd.c10 >= 0 && bd.c10 <= 5))
+        && (!('c11' in bd) || (bd.c11 is number && bd.c11 >= 0 && bd.c11 <= 5));
+    }
+
     function isValidGrantPrognoz(gpMap) {
       return gpMap is map
         && gpMap.keys().hasAll(['course', 'code', 'lang', 'annualCredits', 'socialScore', 'subjects'])
@@ -96,7 +112,7 @@ service cloud.firestore {
         && gpMap.lang is string && gpMap.lang.size() <= 40
         && gpMap.annualCredits is number && gpMap.annualCredits >= 1 && gpMap.annualCredits <= 300
         && gpMap.socialScore is number && gpMap.socialScore >= 0 && gpMap.socialScore <= 20
-        && (!('socialBreakdown' in gpMap) || gpMap.socialBreakdown is map)
+        && (!('socialBreakdown' in gpMap) || isValidSocialBreakdown(gpMap.socialBreakdown))
         && (!('socialPenalty' in gpMap) || gpMap.socialPenalty is bool)
         && (!('contractOverride' in gpMap) || gpMap.contractOverride == null || (gpMap.contractOverride is number && gpMap.contractOverride >= 0 && gpMap.contractOverride <= 500000000))
         && gpMap.subjects is list

@@ -343,32 +343,39 @@ function setupUiHandlers() {
   const drawerSignIn = document.querySelector('[data-drawer-signin]');
   const drawerSignOut = document.querySelector('[data-drawer-signout]');
 
+  let signInBusy = false;
+
   async function handleSignIn() {
     if (!auth || !googleProvider) {
       showAuthNotice('Kirish tizimi hali tayyor emas, sahifani yangilab ko‘ring.', 'error');
       return;
     }
+    if (signInBusy) return;
+    signInBusy = true;
     try {
-      if (window.self !== window.top) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
       await signInWithPopup(auth, googleProvider);
       const drawer = document.getElementById('sectionDrawer');
       if (drawer?.open) drawer.close();
     } catch (error) {
       const code = error?.code || '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+      if (
+        code === 'auth/popup-blocked' ||
+        code === 'auth/cancelled-popup-request' ||
+        code === 'auth/operation-not-supported-in-this-environment'
+      ) {
         try {
+          showAuthNotice('Google sahifasiga yo‘naltirilmoqda…', 'warn');
           await signInWithRedirect(auth, googleProvider);
           return;
         } catch (redirErr) {
-          showAuthNotice('Google orqali kirishda xatolik: ' + (redirErr?.code || redirErr?.message), 'error');
+          showAuthNotice('Google orqali kirishda xatolik: ' + (redirErr?.code || redirErr?.message || 'Noma’lum xato'), 'error');
+          console.warn('Google redirect error:', redirErr?.code || redirErr?.message);
           return;
         }
       }
-      if (code === 'auth/unauthorized-domain') {
+      if (code === 'auth/popup-closed-by-user') {
+        showAuthNotice('Kirish oynasi yopildi. Davom etish uchun qayta bosing.', 'warn');
+      } else if (code === 'auth/unauthorized-domain') {
         showAuthNotice('Ushbu domen Firebase Authentication ruxsatlariga qo‘shilmagan (' + location.hostname + ').', 'error');
       } else if (code === 'auth/network-request-failed') {
         showAuthNotice('Internet aloqasi uzilgan. Qayta urinib ko‘ring.', 'error');
@@ -376,6 +383,8 @@ function setupUiHandlers() {
         showAuthNotice('Kirishda xatolik: ' + (code || error?.message || 'Noma’lum xato'), 'error');
       }
       console.warn('Google sign-in error:', code || error?.message);
+    } finally {
+      signInBusy = false;
     }
   }
 
@@ -457,9 +466,15 @@ async function bootFirebase() {
     googleProvider = new GoogleAuthProvider();
     googleProvider.setCustomParameters({ prompt: 'select_account' });
     getRedirectResult(auth).catch(err => {
-      if (err?.code === 'auth/unauthorized-domain') {
+      const code = err?.code || '';
+      if (code === 'auth/unauthorized-domain') {
         showAuthNotice('Ushbu domen Firebase ruxsatlariga qo‘shilmagan (' + location.hostname + ').', 'error');
+      } else if (code) {
+        showAuthNotice('Google orqali kirishni yakunlashda xatolik (' + code + ').', 'error');
+      } else {
+        showAuthNotice('Google orqali kirishda xatolik yuz berdi.', 'error');
       }
+      console.warn('Google redirect result error:', code || err?.message);
     });
 
     if (typeof window !== 'undefined') {

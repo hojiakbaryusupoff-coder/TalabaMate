@@ -73,7 +73,7 @@
     'Masalan: Iqtisodiyot, 60410100': ['Например: Экономика, 60410100', 'e.g. Economics, 60410100', 'Mısalı: Ekonomika, 60410100'],
     'Ta’lim darajasi': ['Степень образования', 'Degree level', 'Bilim dárejesi'],
     'Barchasi': ['Все', 'All', 'Bárshesi'],
-    'Bakalavriat': ['Бакалавриat', 'Bachelor', 'Bakalavriat'],
+    'Bakalavriat': ['Бакалавриат', 'Bachelor', 'Bakalavriat'],
     'Magistratura': ['Магистратура', 'Master', 'Magistratura'],
     'Kurs': ['Курс', 'Year / Course', 'Kurs'],
     '1-kurs': ['1-курс', 'Year 1', '1-kurs'],
@@ -556,9 +556,11 @@
     ]
   ];
 
-  const SKIP_SELECTOR = '#grantPrognozRoot, #shaxsiyKabinetRoot, #kampuslarMapRoot, #floatingAiCard, .navigation-rail, .mobile-bottom-nav, .lang-segmented, script, style, svg';
+  const SKIP_SELECTOR = '#grantPrognozRoot, #shaxsiyKabinetRoot, #kampuslarMapRoot, #floatingAiCard, #headerPageTitle, #legalFooterBar, .section-pill-nav, [data-section-view] > h2, .navigation-rail, .mobile-bottom-nav, .lang-segmented, script, style, svg';
   const origText = new WeakMap();
+  const translatedText = new WeakSet();
   const origAttrs = new WeakMap();
+  const translatedAttrs = new WeakMap();
 
   function getLangIdx(lang) {
     if (lang === 'ru') return 0;
@@ -568,9 +570,9 @@
   }
 
   function translateString(raw, langIdx) {
-    if (langIdx < 0 || !raw) return raw;
+    if (langIdx < 0 || !raw) return null;
     const trimmed = raw.trim();
-    if (!trimmed) return raw;
+    if (!trimmed) return null;
 
     let translated = null;
     if (EXACT[trimmed]) {
@@ -584,7 +586,7 @@
         }
       }
     }
-    if (!translated) return raw;
+    if (!translated) return null;
     const lead = raw.match(/^\s*/)[0];
     const trail = raw.match(/\s*$/)[0];
     return lead + translated + trail;
@@ -623,8 +625,17 @@
             origText.set(n, n.nodeValue);
           }
           const base = origText.get(n);
-          const nextVal = idx < 0 ? base : translateString(base, idx);
-          if (n.nodeValue !== nextVal) n.nodeValue = nextVal;
+          if (idx < 0) {
+            if (translatedText.has(n) && n.nodeValue !== base) {
+              n.nodeValue = base;
+            }
+          } else {
+            const nextVal = translateString(base, idx);
+            if (nextVal !== null) {
+              translatedText.add(n);
+              if (n.nodeValue !== nextVal) n.nodeValue = nextVal;
+            }
+          }
         }
 
         // Translate placeholder, title, aria-label on inputs/buttons
@@ -639,11 +650,25 @@
             };
             origAttrs.set(el, rec);
           }
+          let tFlags = translatedAttrs.get(el);
+          if (!tFlags) {
+            tFlags = {};
+            translatedAttrs.set(el, tFlags);
+          }
           for (const attr of ['placeholder', 'title', 'aria-label']) {
             if (rec[attr] != null) {
-              const targetVal = idx < 0 ? rec[attr] : translateString(rec[attr], idx);
-              if (el.getAttribute(attr) !== targetVal) {
-                el.setAttribute(attr, targetVal);
+              if (idx < 0) {
+                if (tFlags[attr] && el.getAttribute(attr) !== rec[attr]) {
+                  el.setAttribute(attr, rec[attr]);
+                }
+              } else {
+                const targetVal = translateString(rec[attr], idx);
+                if (targetVal !== null) {
+                  tFlags[attr] = true;
+                  if (el.getAttribute(attr) !== targetVal) {
+                    el.setAttribute(attr, targetVal);
+                  }
+                }
               }
             }
           }

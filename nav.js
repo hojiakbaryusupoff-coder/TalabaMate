@@ -336,7 +336,8 @@
   mobileBar.dataset.sectionMenu = '';
   for (const item of PRIMARY_ITEMS.filter(entry => entry.mobileBar)) {
     const link = document.createElement('a');
-    link.className = 'section-menu-item mobile-nav-item';
+    link.className = 'section-menu-item mobile-nav-item mobile-bar-link';
+    link.dataset.navId = item.id;
     link.href = item.hash;
     link.setAttribute('aria-label', item.label);
     const label = document.createElement('span');
@@ -939,12 +940,206 @@
   pillNav.hidden = true;
   document.querySelector('main').prepend(pillNav);
 
+  const NAV_LABELS_I18N = {
+    kaa: {
+      'kalkulyator': 'Tólem-kontrakt',
+      'grant-prognozi': 'Grant boljawı',
+      'kredit-modul': 'Kredit-modul',
+      'stipendiya-taqqoslash': 'Stipendiya',
+      'super-kontrakt': 'Super-kontrakt',
+      'narxlar-jadvali': 'Maǵlıwmatlar',
+      'shaxsiy-kabinet': 'Jeke kabinet',
+      'fanlar-va-kreditlar': 'Pánler hám kreditler',
+      'dars-jadvali': 'Sabaq kestesi',
+      'kampuslar-xaritasi': 'Kampuslar kartası',
+      'jonli-grant-reytingi': 'Janlı Grant Reytingi',
+      'hemis-auto-sync': 'HEMIS Auto-Sync',
+      'keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
+      'stajirovka-radar': 'TMIU Stajirovka & Grantlar Radarı',
+      '#kalkulyator': 'Tez esap',
+      '#bosqichma-bosqich': 'Basqıshpa-basqısh',
+      '#tolov-kuzatuvchisi': 'Tólem baqlawshısı',
+      '#kredit-modul-asosiy': 'Kredit-modul',
+      '#gpa-retake': 'GPA hám Retake',
+      '#kredit-modul': 'Retake esabı',
+      '#narxlar-jadvali': 'Baha kestesi',
+      '#soliq-imtiyozi': '12% salıq jeńilligi',
+      '#talim-krediti': 'Bilim krediti',
+      '#statistika': 'Statistika',
+      'Tez orada': 'Tez arada',
+      'Asosiy bo‘limlar': 'Tiykarǵı bólimler',
+      'Rejadagi bo‘limlar': 'Qosımsha bólimler',
+      'Ilovani o‘rnatish': 'Qosımshanı ornatıw',
+      'Android (.apk) yuklab olish': 'Android (.apk) júklep alıw',
+      'Adminga murojaat': 'Adminǵa múrájaat',
+      'Menyu': 'Menyu',
+      'Yig‘ish': 'Jıynaw'
+    },
+    ru: {
+      'kalkulyator': 'Контракт',
+      'grant-prognozi': 'Прогноз гранта',
+      'kredit-modul': 'Кредит-модуль',
+      'stipendiya-taqqoslash': 'Стипендия',
+      'super-kontrakt': 'Супер-контракт',
+      'narxlar-jadvali': 'Данные и льготы',
+      'shaxsiy-kabinet': 'Личный кабинет',
+      'fanlar-va-kreditlar': 'Предметы и кредиты',
+      'dars-jadvali': 'Расписание',
+      'kampuslar-xaritasi': 'Карта кампуса',
+      'jonli-grant-reytingi': 'Живой рейтинг грантов',
+      'hemis-auto-sync': 'HEMIS Auto-Sync',
+      'keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
+      'stajirovka-radar': 'Стажировки и Гранты ТГЭУ',
+      '#kalkulyator': 'Быстрый расчёт',
+      '#bosqichma-bosqich': 'Пошаговый выбор',
+      '#tolov-kuzatuvchisi': 'Трекер оплаты',
+      '#kredit-modul-asosiy': 'Кредит-модуль',
+      '#gpa-retake': 'GPA и Retake',
+      '#kredit-modul': 'Расчёт Retake',
+      '#narxlar-jadvali': 'Таблица цен',
+      '#soliq-imtiyozi': 'Налог 12%',
+      '#talim-krediti': 'Образовательный кредит',
+      '#statistika': 'Статистика',
+      'Tez orada': 'Скоро',
+      'Asosiy bo‘limlar': 'Основные разделы',
+      'Rejadagi bo‘limlar': 'Дополнительные разделы',
+      'Ilovani o‘rnatish': 'Установить приложение',
+      'Android (.apk) yuklab olish': 'Скачать Android (.apk)',
+      'Adminga murojaat': 'Написать админу',
+      'Menyu': 'Меню',
+      'Yig‘ish': 'Свернуть'
+    },
+    en: {
+      'kalkulyator': 'Tuition',
+      'grant-prognozi': 'Grant prognosis',
+      'kredit-modul': 'Credit-module',
+      'stipendiya-taqqoslash': 'Stipend',
+      'super-kontrakt': 'Super-contract',
+      'narxlar-jadvali': 'Info & Benefits',
+      'shaxsiy-kabinet': 'Personal cabinet',
+      'fanlar-va-kreditlar': 'Subjects & credits',
+      'dars-jadvali': 'Schedule',
+      'kampuslar-xaritasi': 'Campus map',
+      'jonli-grant-reytingi': 'Live Grant Ranking',
+      'hemis-auto-sync': 'HEMIS Auto-Sync',
+      'keshbek-imtiyozlar': '12% Cashback & Perks',
+      'stajirovka-radar': 'TSUE Internships & Grants',
+      '#kalkulyator': 'Quick calc',
+      '#bosqichma-bosqich': 'Step-by-step',
+      '#tolov-kuzatuvchisi': 'Payment tracker',
+      '#kredit-modul-asosiy': 'Credit-module',
+      '#gpa-retake': 'GPA & Retake',
+      '#kredit-modul': 'Retake calc',
+      '#narxlar-jadvali': 'Price table',
+      '#soliq-imtiyozi': '12% tax refund',
+      '#talim-krediti': 'Education loan',
+      '#statistika': 'Statistics',
+      'Tez orada': 'Soon',
+      'Asosiy bo‘limlar': 'Main sections',
+      'Rejadagi bo‘limlar': 'More sections',
+      'Ilovani o‘rnatish': 'Install app',
+      'Android (.apk) yuklab olish': 'Download Android (.apk)',
+      'Adminga murojaat': 'Contact admin',
+      'Menyu': 'Menu',
+      'Yig‘ish': 'Collapse'
+    }
+  };
+
+  const SECTION_TITLES_I18N = {
+    kaa: {
+      'section-gpa-retake': 'GPA hám Retake',
+      'section-grant-prognozi': 'Grant boljawı',
+      'section-stipendiya-taqqoslash': 'Stipendiya salıstırıw',
+      'section-shaxsiy-kabinet': 'Jeke kabinet',
+      'section-kampuslar-xaritasi': 'Kampuslar kartası',
+      'section-narxlar-jadvali': 'Kontrakt bahaları kestesi',
+      'section-kredit-modul-asosiy': 'Kredit-modul sisteması',
+      'section-kredit-modul': 'Retake tez esabı',
+      'section-tolov-kuzatuvchisi': 'Tólem baqlawshısı',
+      'section-talim-krediti': 'Bilim krediti',
+      'section-super-kontrakt': 'Super-kontrakt',
+      'section-soliq-imtiyozi': '12% salıq jeńilligi',
+      'section-statistika': 'Tarifler statistikası',
+      'section-jonli-grant-reytingi': 'Janlı Grant Reytingi',
+      'section-hemis-auto-sync': 'HEMIS Auto-Sync',
+      'section-keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
+      'section-stajirovka-radar': 'TMIU Stajirovka & Grantlar Radarı',
+      'section-fanlar-va-kreditlar': 'Pánler hám kreditler bazası',
+      'section-dars-jadvali': 'Sabaq kestesi'
+    },
+    ru: {
+      'section-gpa-retake': 'GPA и Retake',
+      'section-grant-prognozi': 'Прогноз гранта',
+      'section-stipendiya-taqqoslash': 'Сравнение стипендий',
+      'section-shaxsiy-kabinet': 'Личный кабинет',
+      'section-kampuslar-xaritasi': 'Карта кампуса',
+      'section-narxlar-jadvali': 'Таблица цен контракта',
+      'section-kredit-modul-asosiy': 'Кредитно-модульная система',
+      'section-kredit-modul': 'Быстрый расчёт Retake',
+      'section-tolov-kuzatuvchisi': 'Трекер оплаты',
+      'section-talim-krediti': 'Образовательный кредит',
+      'section-super-kontrakt': 'Супер-контракт',
+      'section-soliq-imtiyozi': 'Налоговый вычет 12%',
+      'section-statistika': 'Статистика тарифов',
+      'section-jonli-grant-reytingi': 'Живой рейтинг грантов',
+      'section-hemis-auto-sync': 'HEMIS Auto-Sync',
+      'section-keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
+      'section-stajirovka-radar': 'Радар стажировок и грантов ТГЭУ',
+      'section-fanlar-va-kreditlar': 'База предметов и кредитов',
+      'section-dars-jadvali': 'Расписание занятий'
+    },
+    en: {
+      'section-gpa-retake': 'GPA & Retake',
+      'section-grant-prognozi': 'Grant prognosis',
+      'section-stipendiya-taqqoslash': 'Stipend comparison',
+      'section-shaxsiy-kabinet': 'Personal cabinet',
+      'section-kampuslar-xaritasi': 'Campus map',
+      'section-narxlar-jadvali': 'Tuition price table',
+      'section-kredit-modul-asosiy': 'Credit-module system',
+      'section-kredit-modul': 'Quick Retake calc',
+      'section-tolov-kuzatuvchisi': 'Payment tracker',
+      'section-talim-krediti': 'Education loan',
+      'section-super-kontrakt': 'Super-contract',
+      'section-soliq-imtiyozi': '12% tax refund',
+      'section-statistika': 'Tariff statistics',
+      'section-jonli-grant-reytingi': 'Live Grant Ranking',
+      'section-hemis-auto-sync': 'HEMIS Auto-Sync',
+      'section-keshbek-imtiyozlar': '12% Cashback & Perks',
+      'section-stajirovka-radar': 'TSUE Internships & Grants Radar',
+      'section-fanlar-va-kreditlar': 'Subjects & credits database',
+      'section-dars-jadvali': 'Class schedule'
+    },
+    uz: {
+      'section-gpa-retake': 'GPA va Retake',
+      'section-grant-prognozi': 'Grant prognozi',
+      'section-stipendiya-taqqoslash': 'Stipendiya taqqoslash',
+      'section-shaxsiy-kabinet': 'Shaxsiy kabinet',
+      'section-kampuslar-xaritasi': 'Kampuslar xaritasi',
+      'section-narxlar-jadvali': 'Kontrakt narxlari jadvali',
+      'section-kredit-modul-asosiy': 'Kredit-modul',
+      'section-kredit-modul': 'Retake tezkor hisobi',
+      'section-tolov-kuzatuvchisi': 'To‘lov kuzatuvchisi',
+      'section-talim-krediti': 'Ta’lim krediti',
+      'section-super-kontrakt': 'Super-kontrakt',
+      'section-soliq-imtiyozi': '12% soliq imtiyozi',
+      'section-statistika': 'Tariflar statistikasi',
+      'section-jonli-grant-reytingi': 'Jonli Grant Reytingi',
+      'section-hemis-auto-sync': 'HEMIS Auto-Sync',
+      'section-keshbek-imtiyozlar': '12% Keshbek va Imtiyozlar',
+      'section-stajirovka-radar': 'TDIU Stajirovka & Grantlar Radari',
+      'section-fanlar-va-kreditlar': 'Fanlar va kreditlar bazasi',
+      'section-dars-jadvali': 'Dars jadvali'
+    }
+  };
+
   let currentHash;
   function updateRoute(announce = false) {
     const activeItem = ROUTES.find(item => item.hash === location.hash) || ROUTES[0];
     const hash = activeItem.hash;
     const parent = activeItem.parent;
-    if (headerPageTitle) headerPageTitle.textContent = parent.label;
+    const lang = document.documentElement.lang || 'uz';
+    const navDict = NAV_LABELS_I18N[lang] || {};
+    if (headerPageTitle) headerPageTitle.textContent = navDict[parent.id] || parent.label;
     if (hash === currentHash && location.hash !== '#paymentDetails') return;
     currentHash = hash;
     document.body.dataset.section = hash.slice(1);
@@ -960,7 +1155,9 @@
     for (const tab of parent.tabs || []) {
       const link = document.createElement('a');
       link.href = tab.hash;
-      link.textContent = tab.label;
+      link.dataset.tabHash = tab.hash;
+      link.dataset.uzLabel = tab.label;
+      link.textContent = navDict[tab.hash] || tab.label;
       if (tab.hash === hash) link.setAttribute('aria-current', 'page');
       pillNav.append(link);
     }
@@ -997,171 +1194,6 @@
 
   updateRoute();
 
-  const NAV_LABELS_I18N = {
-    kaa: {
-      'kalkulyator': 'Tólem-kontrakt',
-      'grant-prognozi': 'Grant boljawı',
-      'kredit-modul': 'Kredit-modul',
-      'stipendiya-taqqoslash': 'Stipendiya',
-      'super-kontrakt': 'Super-kontrakt',
-      'narxlar-jadvali': 'Maǵlıwmatlar',
-      'shaxsiy-kabinet': 'Jeke kabinet',
-      'fanlar-va-kreditlar': 'Pánler hám kreditler',
-      'dars-jadvali': 'Sabaq kestesi',
-      'kampuslar-xaritasi': 'Kampuslar kartası',
-      'jonli-grant-reytingi': 'Janlı Grant Reytingi',
-      'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': '12% Keshbek hám Jeńillikler',
-      'stajirovka-radar': 'TMIU Stajirovka & Grantlar Radarı',
-      '#kalkulyator': 'Tez esap',
-      '#bosqichma-bosqich': 'Basqıshpa-basqısh',
-      '#tolov-kuzatuvchisi': 'Tólem baqlawshısı',
-      '#kredit-modul-asosiy': 'Kredit-modul',
-      '#gpa-retake': 'GPA hám Retake',
-      '#kredit-modul': 'Retake esabı',
-      '#narxlar-jadvali': 'Baha kestesi',
-      '#soliq-imtiyozi': '12% salıq jeńilligi',
-      '#talim-krediti': 'Bilim krediti',
-      '#statistika': 'Statistika',
-      'Tez orada': 'Tez arada',
-      'Asosiy bo‘limlar': 'Tiykarǵı bólimler',
-      'Rejadagi bo‘limlar': 'Qosımsha bólimler',
-      'Ilovani o‘rnatish': 'Qosımshanı ornatıw',
-      'Android (.apk) yuklab olish': 'Android (.apk) júklep alıw',
-      'Adminga murojaat': 'Adminǵa múrájaat',
-      'Menyu': 'Menyu'
-    },
-    ru: {
-      'kalkulyator': 'Контракт',
-      'grant-prognozi': 'Прогноз гранта',
-      'kredit-modul': 'Кредит-модуль',
-      'stipendiya-taqqoslash': 'Стипендия',
-      'super-kontrakt': 'Супер-контракт',
-      'narxlar-jadvali': 'Данные и льготы',
-      'shaxsiy-kabinet': 'Личный кабинет',
-      'fanlar-va-kreditlar': 'Предметы и кредиты',
-      'dars-jadvali': 'Расписание',
-      'kampuslar-xaritasi': 'Карта кампуса',
-      'jonli-grant-reytingi': 'Живой рейтинг грантов',
-      'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': 'Кешбэк 12% и льготы',
-      'stajirovka-radar': 'Стажировки и Гранты ТГЭУ',
-      '#kalkulyator': 'Быстрый расчёт',
-      '#bosqichma-bosqich': 'Пошаговый выбор',
-      '#tolov-kuzatuvchisi': 'Трекер оплаты',
-      '#kredit-modul-asosiy': 'Кредит-модуль',
-      '#gpa-retake': 'GPA и Retake',
-      '#kredit-modul': 'Расчёт Retake',
-      '#narxlar-jadvali': 'Таблица цен',
-      '#soliq-imtiyozi': 'Налог 12%',
-      '#talim-krediti': 'Образовательный кредит',
-      '#statistika': 'Статистика',
-      'Tez orada': 'Скоро',
-      'Asosiy bo‘limlar': 'Основные разделы',
-      'Rejadagi bo‘limlar': 'Дополнительные разделы',
-      'Ilovani o‘rnatish': 'Установить приложение',
-      'Android (.apk) yuklab olish': 'Скачать Android (.apk)',
-      'Adminga murojaat': 'Написать админу',
-      'Menyu': 'Меню'
-    },
-    en: {
-      'kalkulyator': 'Tuition',
-      'grant-prognozi': 'Grant prognosis',
-      'kredit-modul': 'Credit-module',
-      'stipendiya-taqqoslash': 'Stipend',
-      'super-kontrakt': 'Super-contract',
-      'narxlar-jadvali': 'Info & Benefits',
-      'shaxsiy-kabinet': 'Personal cabinet',
-      'fanlar-va-kreditlar': 'Subjects & credits',
-      'dars-jadvali': 'Schedule',
-      'kampuslar-xaritasi': 'Campus map',
-      'jonli-grant-reytingi': 'Live Grant Ranking',
-      'hemis-auto-sync': 'HEMIS Auto-Sync',
-      'keshbek-imtiyozlar': '12% Cashback & Perks',
-      'stajirovka-radar': 'TSUE Internships & Grants',
-      '#kalkulyator': 'Quick calc',
-      '#bosqichma-bosqich': 'Step-by-step',
-      '#tolov-kuzatuvchisi': 'Payment tracker',
-      '#kredit-modul-asosiy': 'Credit-module',
-      '#gpa-retake': 'GPA & Retake',
-      '#kredit-modul': 'Retake calc',
-      '#narxlar-jadvali': 'Price table',
-      '#soliq-imtiyozi': '12% tax refund',
-      '#talim-krediti': 'Education loan',
-      '#statistika': 'Statistics',
-      'Tez orada': 'Soon',
-      'Asosiy bo‘limlar': 'Main sections',
-      'Rejadagi bo‘limlar': 'More sections',
-      'Ilovani o‘rnatish': 'Install app',
-      'Android (.apk) yuklab olish': 'Download Android (.apk)',
-      'Adminga murojaat': 'Contact admin',
-      'Menyu': 'Menu'
-    }
-  };
-
-  const SECTION_TITLES_I18N = {
-    kaa: {
-      'section-gpa-retake': 'GPA hám Retake',
-      'section-grant-prognozi': 'Grant boljawı',
-      'section-stipendiya-taqqoslash': 'Stipendiya salıstırıw',
-      'section-shaxsiy-kabinet': 'Jeke kabinet',
-      'section-kampuslar-xaritasi': 'Kampuslar kartası',
-      'section-narxlar-jadvali': 'Kontrakt bahaları kestesi',
-      'section-kredit-modul-asosiy': 'Kredit-modul sisteması',
-      'section-kredit-modul': 'Retake tez esabı',
-      'section-tolov-kuzatuvchisi': 'Tólem baqlawshısı',
-      'section-talim-krediti': 'Bilim krediti',
-      'section-super-kontrakt': 'Super-kontrakt',
-      'section-soliq-imtiyozi': '12% salıq jeńilligi',
-      'section-statistika': 'Tarifler statistikası'
-    },
-    ru: {
-      'section-gpa-retake': 'GPA и Retake',
-      'section-grant-prognozi': 'Прогноз гранта',
-      'section-stipendiya-taqqoslash': 'Сравнение стипендий',
-      'section-shaxsiy-kabinet': 'Личный кабинет',
-      'section-kampuslar-xaritasi': 'Карта кампуса',
-      'section-narxlar-jadvali': 'Таблица цен контракта',
-      'section-kredit-modul-asosiy': 'Кредитно-модульная система',
-      'section-kredit-modul': 'Быстрый расчёт Retake',
-      'section-tolov-kuzatuvchisi': 'Трекер оплаты',
-      'section-talim-krediti': 'Образовательный кредит',
-      'section-super-kontrakt': 'Супер-контракт',
-      'section-soliq-imtiyozi': 'Налоговый вычет 12%',
-      'section-statistika': 'Статистика тарифов'
-    },
-    en: {
-      'section-gpa-retake': 'GPA & Retake',
-      'section-grant-prognozi': 'Grant prognosis',
-      'section-stipendiya-taqqoslash': 'Stipend comparison',
-      'section-shaxsiy-kabinet': 'Personal cabinet',
-      'section-kampuslar-xaritasi': 'Campus map',
-      'section-narxlar-jadvali': 'Tuition price table',
-      'section-kredit-modul-asosiy': 'Credit-module system',
-      'section-kredit-modul': 'Quick Retake calc',
-      'section-tolov-kuzatuvchisi': 'Payment tracker',
-      'section-talim-krediti': 'Education loan',
-      'section-super-kontrakt': 'Super-contract',
-      'section-soliq-imtiyozi': '12% tax refund',
-      'section-statistika': 'Tariff statistics'
-    },
-    uz: {
-      'section-gpa-retake': 'GPA va Retake',
-      'section-grant-prognozi': 'Grant prognozi',
-      'section-stipendiya-taqqoslash': 'Stipendiya taqqoslash',
-      'section-shaxsiy-kabinet': 'Shaxsiy kabinet',
-      'section-kampuslar-xaritasi': 'Kampuslar xaritasi',
-      'section-narxlar-jadvali': 'Kontrakt narxlari jadvali',
-      'section-kredit-modul-asosiy': 'Kredit-modul',
-      'section-kredit-modul': 'Retake tezkor hisobi',
-      'section-tolov-kuzatuvchisi': 'To‘lov kuzatuvchisi',
-      'section-talim-krediti': 'Ta’lim krediti',
-      'section-super-kontrakt': 'Super-kontrakt',
-      'section-soliq-imtiyozi': '12% soliq imtiyozi',
-      'section-statistika': 'Tariflar statistikasi'
-    }
-  };
-
   function applyNavLanguage() {
     const lang = document.documentElement.lang || 'uz';
     const dict = NAV_LABELS_I18N[lang] || {};
@@ -1179,6 +1211,11 @@
       if (routeItem) headerTitleEl.textContent = dict[routeItem.id] || routeItem.label;
     }
 
+    pillNav.querySelectorAll('a[data-tab-hash]').forEach(link => {
+      const th = link.dataset.tabHash;
+      link.textContent = dict[th] || link.dataset.uzLabel || link.textContent;
+    });
+
     document.querySelectorAll('.rail-section-title').forEach(el => {
       if (el.classList.contains('rail-section-upcoming')) {
         el.textContent = dict['Tez orada'] || 'Tez orada';
@@ -1188,14 +1225,28 @@
         el.textContent = dict['Asosiy bo‘limlar'] || 'Asosiy bo‘limlar';
       }
     });
+    if (drawerMenu) {
+      drawerMenu.querySelectorAll('.drawer-sub-label').forEach(el => {
+        if (el.classList.contains('drawer-sub-upcoming')) {
+          el.textContent = dict['Tez orada'] || 'Tez orada';
+        } else if (el.classList.contains('drawer-sub-spaced')) {
+          el.textContent = dict['Rejadagi bo‘limlar'] || 'Rejadagi bo‘limlar';
+        } else {
+          el.textContent = dict['Asosiy bo‘limlar'] || 'Asosiy bo‘limlar';
+        }
+      });
+    }
     document.querySelectorAll('.rail-badge').forEach(el => {
       el.textContent = dict['Tez orada'] || 'Tez orada';
     });
+    const collapseLbl = collapseBtn.querySelector('.rail-collapse-text');
+    if (collapseLbl) collapseLbl.textContent = dict['Yig‘ish'] || 'Yig‘ish';
+    if (moreLabel) moreLabel.textContent = dict['Menyu'] || 'Menyu';
 
     document.querySelectorAll('[data-nav-id]').forEach(el => {
       const id = el.getAttribute('data-nav-id');
       const item = ALL_ITEMS.find(i => i.id === id);
-      const labelSpan = el.querySelector('.rail-label, .drawer-label, .mobile-label');
+      const labelSpan = el.querySelector('.rail-label, .drawer-label, .mobile-label, .mobile-nav-label');
       if (labelSpan && item) {
         if (el.classList.contains('mobile-bar-link')) {
           labelSpan.textContent = dict[id] || item.mobileLabel || item.label;

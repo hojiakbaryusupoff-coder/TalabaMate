@@ -342,7 +342,7 @@
 .drawer-lang-segmented {
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
 .section-drawer .section-menu {
@@ -1337,10 +1337,6 @@ body:not([data-section="kalkulyator"]) .mobile-summary {
   .site-header .auth-google-icon {width:14px;height:14px}
   .site-header .auth-pill-name,.site-header .auth-pill-caret {display:none}
   .site-header .auth-user-pill {padding:3px;min-height:36px}
-  .floating-ai-btn {gap:5px;min-height:34px;padding:6px 10px 6px 12px;font-size:12px}
-  .floating-ai-icon {width:15px;height:15px}
-  .floating-ai-live-dot {width:6px;height:6px}
-  .floating-ai-dismiss {width:26px;height:32px;min-height:32px;padding:0}
 }
 
 .admin-contact-card {

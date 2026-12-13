@@ -33,6 +33,10 @@
         "paymentTracker": {
           "type": "object",
           "description": "Saved payment tracker progress, paid amount, and up to 50 receipt records (no image blobs)."
+        },
+        "grantPrognoz": {
+          "type": "object",
+          "description": "Saved grant prognosis stream selection, social activity breakdown (11 criteria), penalty flag, contract override, and up to 30 subject rows."
         }
       },
       "required": ["uid", "createdAt", "updatedAt"]

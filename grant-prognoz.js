@@ -1240,6 +1240,10 @@
         } finally {
           isApplyingExternal = false;
         }
+      },
+      refreshLanguage() {
+        populateSelectors();
+        updateOutputs();
       }
     };
   }
@@ -1249,55 +1253,82 @@
     ru: {
       'Grant prognozi': 'Прогноз гранта',
       'Taxminiy grant bali': 'Расчётный балл гранта',
-      'Taxminiy GPA': 'Расчётный GPA',
-      'Yillik iqtisodiy ta’sir': 'Годовой экономический эффект',
-      '1. Yo‘nalish va kirish ma’lumotlari': '1. Направление и исходные данные',
+      'Taxminiy GPA (dastlabki)': 'Расчётный GPA (предварит.)',
+      'Yillik moliyaviy foyda': 'Годовая финансовая выгода',
+      '1. Kurs, yo‘nalish va ta’lim tilini tanlang': '1. Выберите курс, направление и язык',
       'Hozirgi kursingiz': 'Ваш текущий курс',
-      'Kursni tanlang': 'Выберите курс',
       'Ta’lim shakli': 'Форма обучения',
+      'Kunduzgi': 'Очная',
+      'Avtomatik': 'Авто',
       'Ta’lim yo‘nalishi': 'Направление обучения',
       'Ta’lim tili': 'Язык обучения',
-      '2. Fanlar, GPA va ijtimoiy faollik': '2. Предметы, GPA и соц. активность',
+      '2. Ijtimoiy faollik va yillik me’yor': '2. Соц. активность и годовая норма',
+      'Ijtimoiy faollik bali (0–20, 100 ballik mezon ÷ 5)': 'Балл соц. активности (0–20, шкала 100 ÷ 5)',
+      'Yillik jami kredit me’yori (odatda 60)': 'Годовая норма кредитов (обычно 60)',
+      'Yillik kontrakt summasi (so‘m, foydani hisoblash uchun)': 'Годовой контракт (сум, для расчёта выгоды)',
+      'Buxgalter maslahatlari': 'Советы бухгалтера',
+      'Ijtimoiy faollik indeksini 11 ta rasmiy mezon bo‘yicha hisoblash (100 ball ÷ 5)': 'Расчёт соц. активности по 11 официальным критериям (100 ÷ 5)',
+      '3. Dastlabki GPA ni taxmin qilish (kamida 3–4 ta fan)': '3. Оцените предварительный GPA (от 3–4 предметов)',
       '+ Fan qo‘shish': '+ Добавить предмет',
-      'Namuna fanlarni tiklash': 'Сбросить примеры',
-      '3. Grant ehtimoli va moliyaviy ta’sir': '3. Вероятность гранта и финансовый эффект',
-      '11 ta rasmiy mezon bo‘yicha hisoblash (0–100 ball ÷ 5)': 'Расчёт по 11 официальным критериям (0–100 баллов ÷ 5)',
+      'Namuna fanlar': 'Примеры предметов',
+      'Fan nomi (ixtiyoriy)': 'Название предмета (необязат.)',
+      'Kredit': 'Кредиты',
+      'Ball (0–100)': 'Балл (0–100)',
+      'O‘chirish': 'Удалить',
       'Intizomiy jazo bor (−15 ball olib tashlanadi)': 'Есть дисциплинарное взыскание (−15 баллов)'
     },
     en: {
       'Grant prognozi': 'Grant prognosis',
       'Taxminiy grant bali': 'Estimated grant score',
-      'Taxminiy GPA': 'Estimated GPA',
-      'Yillik iqtisodiy ta’sir': 'Annual financial impact',
-      '1. Yo‘nalish va kirish ma’lumotlari': '1. Programme & inputs',
+      'Taxminiy GPA (dastlabki)': 'Estimated GPA (preliminary)',
+      'Yillik moliyaviy foyda': 'Annual financial benefit',
+      '1. Kurs, yo‘nalish va ta’lim tilini tanlang': '1. Select year, programme & language',
       'Hozirgi kursingiz': 'Your current year',
-      'Kursni tanlang': 'Select year',
       'Ta’lim shakli': 'Study mode',
+      'Kunduzgi': 'Full-time',
+      'Avtomatik': 'Auto',
       'Ta’lim yo‘nalishi': 'Study programme',
       'Ta’lim tili': 'Language of instruction',
-      '2. Fanlar, GPA va ijtimoiy faollik': '2. Subjects, GPA & social activity',
+      '2. Ijtimoiy faollik va yillik me’yor': '2. Social activity & annual credits',
+      'Ijtimoiy faollik bali (0–20, 100 ballik mezon ÷ 5)': 'Social activity score (0–20, 100-pt scale ÷ 5)',
+      'Yillik jami kredit me’yori (odatda 60)': 'Annual total credit norm (usually 60)',
+      'Yillik kontrakt summasi (so‘m, foydani hisoblash uchun)': 'Annual tuition fee (UZS, for benefit calculation)',
+      'Buxgalter maslahatlari': 'Accountant advice',
+      'Ijtimoiy faollik indeksini 11 ta rasmiy mezon bo‘yicha hisoblash (100 ball ÷ 5)': 'Calculate social index via 11 official criteria (100 ÷ 5)',
+      '3. Dastlabki GPA ni taxmin qilish (kamida 3–4 ta fan)': '3. Estimate preliminary GPA (at least 3–4 subjects)',
       '+ Fan qo‘shish': '+ Add subject',
-      'Namuna fanlarni tiklash': 'Reset sample subjects',
-      '3. Grant ehtimoli va moliyaviy ta’sir': '3. Grant probability & financial impact',
-      '11 ta rasmiy mezon bo‘yicha hisoblash (0–100 ball ÷ 5)': 'Calculate via 11 official criteria (0–100 pts ÷ 5)',
+      'Namuna fanlar': 'Sample subjects',
+      'Fan nomi (ixtiyoriy)': 'Subject name (optional)',
+      'Kredit': 'Credits',
+      'Ball (0–100)': 'Score (0–100)',
+      'O‘chirish': 'Delete',
       'Intizomiy jazo bor (−15 ball olib tashlanadi)': 'Disciplinary sanction (−15 points deducted)'
     },
     kaa: {
       'Grant prognozi': 'Grant boljawı',
       'Taxminiy grant bali': 'Shamalaw grant balı',
-      'Taxminiy GPA': 'Shamalaw GPA',
-      'Yillik iqtisodiy ta’sir': 'Jıllıq ekonomikalıq tásir',
-      '1. Yo‘nalish va kirish ma’lumotlari': '1. Baǵdar hám kiris maǵlıwmatları',
+      'Taxminiy GPA (dastlabki)': 'Shamalaw GPA (dáslepki)',
+      'Yillik moliyaviy foyda': 'Jıllıq finanslıq payda',
+      '1. Kurs, yo‘nalish va ta’lim tilini tanlang': '1. Kurs, baǵdar hám oqıw tilin tańlań',
       'Hozirgi kursingiz': 'Házirgi kursıńız',
-      'Kursni tanlang': 'Kurstı tańlań',
       'Ta’lim shakli': 'Oqıw túri',
+      'Kunduzgi': 'Kúndizgi',
+      'Avtomatik': 'Avtomat',
       'Ta’lim yo‘nalishi': 'Oqıw baǵdarı',
       'Ta’lim tili': 'Oqıw tili',
-      '2. Fanlar, GPA va ijtimoiy faollik': '2. Pánler, GPA hám sociallıq belsendilik',
+      '2. Ijtimoiy faollik va yillik me’yor': '2. Sociallıq belsendilik hám jıllıq norma',
+      'Ijtimoiy faollik bali (0–20, 100 ballik mezon ÷ 5)': 'Sociallıq belsendilik balı (0–20, 100 ball ÷ 5)',
+      'Yillik jami kredit me’yori (odatda 60)': 'Jıllıq jámi kredit norması (ádetde 60)',
+      'Yillik kontrakt summasi (so‘m, foydani hisoblash uchun)': 'Jıllıq kontrakt summası (swm, paydanı esaplaw ushın)',
+      'Buxgalter maslahatlari': 'Buxgalter másláhátleri',
+      'Ijtimoiy faollik indeksini 11 ta rasmiy mezon bo‘yicha hisoblash (100 ball ÷ 5)': 'Sociallıq belsendilikti 11 rásmiy mezon boyınsha esaplaw (100 ÷ 5)',
+      '3. Dastlabki GPA ni taxmin qilish (kamida 3–4 ta fan)': '3. Dáslepki GPA nı shamalaw (keminde 3–4 pán)',
       '+ Fan qo‘shish': '+ Pán qosıw',
-      'Namuna fanlarni tiklash': 'Úlgi pánlerdi tiklew',
-      '3. Grant ehtimoli va moliyaviy ta’sir': '3. Grant itimallıǵı hám finanslıq tásir',
-      '11 ta rasmiy mezon bo‘yicha hisoblash (0–100 ball ÷ 5)': '11 rásmiy mezon boyınsha esaplaw (0–100 ball ÷ 5)',
+      'Namuna fanlar': 'Úlgi pánler',
+      'Fan nomi (ixtiyoriy)': 'Pán atı (ıqtıyarlı)',
+      'Kredit': 'Kredit',
+      'Ball (0–100)': 'Ball (0–100)',
+      'O‘chirish': 'Óshiriw',
       'Intizomiy jazo bor (−15 ball olib tashlanadi)': 'Tártip jazası bar (−15 ball alınıp taslanadı)'
     }
   };
@@ -1306,8 +1337,8 @@
     if (!root) return;
     const lang = document.documentElement.lang || 'uz';
     const dict = GP_UI_I18N[lang] || {};
-    root.querySelectorAll('.gpa-card-label, .gpa-section-head h3, .gp-field-label, label, button, summary strong, .gp-penalty-row span').forEach(el => {
-      if (el.children.length > 0 && !el.classList.contains('gp-penalty-row')) return;
+    root.querySelectorAll('.gpa-card-label, .gpa-card-head h3, .gpa-subjects-top h3, .gpa-field > span, .gp-locked-field > span:first-child, .gp-auto-badge, .gp-social-summary > span:first-child, .gpa-row-field > span, button, .gp-penalty-row span').forEach(el => {
+      if (el.children.length > 0) return;
       if (!el.dataset.uzText) el.dataset.uzText = el.textContent.trim();
       const orig = el.dataset.uzText;
       if (lang === 'uz') {
@@ -1320,7 +1351,13 @@
 
   function boot() {
     const root = document.getElementById('grantPrognozRoot');
-    if (root) { initGrantPrognoz(root).then(() => applyGrantUiLanguage(root)); new MutationObserver(() => applyGrantUiLanguage(root)).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] }); }
+    if (root) {
+      initGrantPrognoz(root).then(() => applyGrantUiLanguage(root));
+      new MutationObserver(() => {
+        window.TSUEGrantPrognoz?.refreshLanguage?.();
+        applyGrantUiLanguage(root);
+      }).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    }
   }
 
   if (document.readyState === 'loading') {

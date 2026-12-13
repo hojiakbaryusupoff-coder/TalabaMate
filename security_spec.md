@@ -4,7 +4,7 @@
 1. **Strict Ownership**: A user sync document at `/users/{userId}` can ONLY be read (`get`), created, or updated by the authenticated, email-verified user whose `request.auth.uid == userId` and `data.uid == request.auth.uid`.
 2. **No Directory Enumeration or Deletion**: Collection-level `list` queries and client `delete` on `/users/{userId}` are unconditionally denied (`allow list, delete: if false`).
 3. **Immutable Identity & Temporal Integrity**: `uid` and `createdAt` cannot change after creation; `createdAt == request.time` on create and `updatedAt == request.time` on both create and update.
-4. **No Shadow Fields or Unbounded Arrays**: Every top-level and nested map checks `.keys().hasOnly(...)`; all strings enforce strict `.size()` bounds; `gpaRetake.subjects` is capped at `<= 30` and `paymentTracker.receipts` is capped at `<= 50` (and omits base64 image blobs).
+4. **No Shadow Fields or Unbounded Arrays**: Every top-level and nested map (including `grantPrognoz` and `grantPrognoz.socialBreakdown` keys `c1..c11`) checks `.keys().hasOnly(...)`; all strings enforce strict `.size()` bounds; `gpaRetake.subjects` and `grantPrognoz.subjects` are capped at `<= 30`, and `paymentTracker.receipts` is capped at `<= 50` (omitting base64 image blobs).
 
 ## Dirty Dozen Adversarial Payloads (Must Return PERMISSION_DENIED)
 1. **Unauthenticated read**: `get /users/uid123` with `request.auth == null`.

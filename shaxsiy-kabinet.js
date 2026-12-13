@@ -150,6 +150,16 @@
       .replace(/"/g, '&quot;');
   }
 
+  function safePhotoUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || !rawUrl.trim()) return '';
+    try {
+      const parsed = new URL(rawUrl);
+      return parsed.protocol === 'https:' ? parsed.href : '';
+    } catch {
+      return '';
+    }
+  }
+
   function injectStyles() {
     if (document.getElementById('shaxsiyKabinetStyles')) return;
     const style = document.createElement('style');
@@ -384,19 +394,26 @@
     const total100 = Number((academic80 + social20).toFixed(2));
 
     const entry = (dbItems || []).find(
+      it => Number(it.course) === Number(gpState.course)
+        && String(it.faculty || 'Asosiy') === String(gpState.faculty || 'Asosiy')
+        && String(it.code) === String(gpState.code)
+        && String(it.lang) === String(gpState.lang)
+    ) || (dbItems || []).find(
       it => Number(it.course) === Number(gpState.course) && String(it.code) === String(gpState.code) && String(it.lang) === String(gpState.lang)
     ) || (dbItems || []).find(
       it => Number(it.course) === Number(gpState.course) && String(it.code) === String(gpState.code)
     ) || null;
 
-    const fullCutoff = entry?.fullCutoff ?? null;
-    const halfCutoff = entry?.halfCutoff ?? null;
+    const fullCutoff = entry?.grant100?.minBall ?? entry?.fullCutoff ?? null;
+    const halfCutoff = (entry?.grant50?.quota > 0 ? entry?.grant50?.minBall : null) ?? entry?.halfCutoff ?? null;
 
     const gapFull = fullCutoff !== null ? Number((fullCutoff - total100).toFixed(2)) : null;
     const gapHalf = halfCutoff !== null ? Number((halfCutoff - total100).toFixed(2)) : null;
 
     const annualCredits = Number(gpState.annualCredits) || 60;
-    const effectiveFee = Number(gpState.contractOverride) > 0 ? Number(gpState.contractOverride) : (Number(contractFee) || 0);
+    const effectiveFee = Number(gpState.contractOverride) > 0
+      ? Number(gpState.contractOverride)
+      : (Number(contractFee) || Number(entry?.contractFee) || 0);
     const retakeCost = failedCred > 0 && effectiveFee > 0 ? Math.round((effectiveFee / annualCredits) * failedCred) : 0;
 
     return {
@@ -489,12 +506,25 @@
     return items;
   }
 
-  function buildParentReport(user, sel, paidAmount, remaining, taxRefund, gpSummary) {
+  function resolveGroupInfo(sel, tracker) {
+    const mg = tracker?.myGroup || {};
+    const groupCode = (typeof sel?.group === 'string' ? sel.group : sel?.group?.groupCode) || mg.groupCode || '';
+    const program = sel?.row?.name || sel?.row?.program || mg.program || '';
+    const course = sel?.row?.course || mg.course || '';
+    const degree = sel?.row?.degree || mg.degree || '';
+    const form = sel?.row?.form || mg.form || '';
+    const fee = Number(sel?.total || sel?.row?.fee || mg.fee || 0);
+    return { groupCode, program, course, degree, form, fee };
+  }
+
+  function buildParentReport(user, info, paidAmount, remaining, taxRefund, gpSummary) {
     const lines = [
       'TDIU (Student Accountant) — Talaba moliyaviy hisoboti',
       `Talaba: ${user?.displayName || user?.email || 'Talaba'}`,
-      sel?.group ? `Guruh: ${sel.group.groupCode || ''} (${sel.row?.program || ''}, ${sel.row?.course || ''}-kurs)` : 'Guruh: tanlanmagan',
-      `Yillik kontrakt: ${sel?.row?.fee ? fmtMoney(sel.row.fee) : 'belgilanmagan'}`,
+      info.groupCode
+        ? `Guruh: ${info.groupCode}${info.program || info.course ? ` (${[info.program, info.course ? `${info.course}-kurs` : ''].filter(Boolean).join(', ')})` : ''}`
+        : 'Guruh: tanlanmagan',
+      `Yillik kontrakt: ${info.fee > 0 ? fmtMoney(info.fee) : 'belgilanmagan'}`,
       `To‘langan summa: ${fmtMoney(paidAmount)}`,
       `Qolgan qarz: ${fmtMoney(remaining)}`,
       `12% soliq qaytarimi (taxminiy): ${fmtMoney(taxRefund)}`
@@ -568,7 +598,8 @@
     const tracker = window.TSUETracker?.getSyncPayload?.() || {};
     const gpState = window.TSUEGrantPrognoz?.getState?.() || null;
 
-    const fee = Number(sel?.row?.fee || tracker?.myGroup?.fee || 0);
+    const groupInfo = resolveGroupInfo(sel, tracker);
+    const fee = groupInfo.fee;
     const paidAmount = Number(tracker?.paymentTracker?.paidAmount || 0);
     const remaining = Math.max(0, fee - paidAmount);
     const paidPct = fee > 0 ? Math.min(100, Math.round((paidAmount / fee) * 100)) : 0;
@@ -577,20 +608,21 @@
 
     const gpSummary = computeGrantSummary(gpState, dbItems, fee);
     const adviceList = buildSmartAdvice(gpState, gpSummary, paidAmount, fee);
-    const reportText = buildParentReport(user, sel, paidAmount, remaining, taxRefund, gpSummary);
+    const reportText = buildParentReport(user, groupInfo, paidAmount, remaining, taxRefund, gpSummary);
     const notes = readNotes();
     const syncText = window.TSUEAuth?.getSyncStatus?.() || 'Ma’lumotlar sinxronlangan ✓';
+    const safeAvatar = safePhotoUrl(user.photoURL);
 
-    const avatarHtml = user.photoURL
-      ? `<img class="sk-avatar" src="${esc(user.photoURL)}" alt="">`
+    const avatarHtml = safeAvatar
+      ? `<img class="sk-avatar" src="${esc(safeAvatar)}" alt="">`
       : `<div class="sk-avatar-fallback">${esc((user.displayName || user.email || 'T').charAt(0).toUpperCase())}</div>`;
 
-    const groupTitle = sel?.group?.groupCode
-      ? `${sel.group.groupCode} · ${sel.row?.program || ''}`
-      : (tracker?.myGroup?.groupCode ? `${tracker.myGroup.groupCode} · ${tracker.myGroup.program || ''}` : 'Guruh tanlanmagan');
+    const groupTitle = groupInfo.groupCode
+      ? `${groupInfo.groupCode}${groupInfo.program ? ' · ' + groupInfo.program : ''}`
+      : 'Guruh tanlanmagan';
 
-    const groupSub = sel?.row
-      ? `${sel.row.course}-kurs · ${sel.row.degree} · ${sel.row.form}`
+    const groupSub = (groupInfo.course || groupInfo.degree || groupInfo.form)
+      ? [groupInfo.course ? `${groupInfo.course}-kurs` : '', groupInfo.degree, groupInfo.form].filter(Boolean).join(' · ')
       : 'To‘lov-kontrakt bo‘limidan guruhingizni tanlang';
 
     const receiptsHtml = receipts.length
@@ -621,7 +653,7 @@
           <div class="sk-kpi">
             <small>Umumiy grant bali</small>
             <strong>${gpSummary.total100} / 100</strong>
-            <em>${gpSummary.entry ? `${gpSummary.entry.course}-kurs · ${gpSummary.entry.program}` : 'Yo‘nalish bo‘yicha'}</em>
+            <em>${gpSummary.entry ? `${esc(gpSummary.entry.course)}-kurs · ${esc(gpSummary.entry.name || gpSummary.entry.program || '')}` : 'Yo‘nalish bo‘yicha'}</em>
           </div>
           <div class="sk-kpi">
             <small>Grant chegarasi</small>
@@ -750,7 +782,7 @@
       try {
         await navigator.clipboard.writeText(reportText);
         const orig = btn.textContent;
-        btn.textContent = 'Nusxalandi ✓';
+        btn.textContent = skT().copiedBtn;
         setTimeout(() => { btn.textContent = orig; }, 2000);
       } catch {}
     });
