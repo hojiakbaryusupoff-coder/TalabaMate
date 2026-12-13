@@ -6,7 +6,7 @@
 | --- | --- |
 | Live (`main` / GitHub Pages) | :white_check_mark: |
 
-Live deployment: https://hojiakbaryusupoff-coder.github.io/tsue-kontrakt/
+Live deployment: https://hojiakbaryusupoff-coder.github.io/TalabaMate/
 
 ## Reporting a Vulnerability
 

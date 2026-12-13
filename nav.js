@@ -272,7 +272,7 @@
     const link = document.createElement('a');
     link.id = 'railApkLink';
     link.className = 'section-menu-item';
-    link.href = 'https://github.com/hojiakbaryusupoff-coder/tsue-kontrakt/releases/latest/download/Talaba-Mate.apk';
+    link.href = 'https://github.com/hojiakbaryusupoff-coder/TalabaMate/releases/latest/download/Talaba-Mate.apk';
     link.target = '_blank';
     link.rel = 'noopener noreferrer';
     link.setAttribute('download', 'Talaba-Mate.apk');
