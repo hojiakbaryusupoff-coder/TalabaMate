@@ -1,5 +1,5 @@
 const cachePrefix = 'tsue-tuition-';
-const cacheName = cachePrefix + '2026-12-13-mate-v57';
+const cacheName = cachePrefix + '2026-12-13-mate-v58';
 const paths = ['./index.html','./winter.js','./ai-assistant.js','./nav.js',
   './i18n-global.js',
   './legal.js',
