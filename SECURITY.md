@@ -6,7 +6,7 @@
 | --- | --- |
 | Live (`main` / GitHub Pages) | :white_check_mark: |
 
-Live deployment: https://hojiakbaryusupoff-coder.github.io/TalabaMate/
+Live deployment: https://talaba-mate.uz/
 
 ## Reporting a Vulnerability
 

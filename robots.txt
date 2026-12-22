@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://talaba-mate.uz/sitemap.xml
